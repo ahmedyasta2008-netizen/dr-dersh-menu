@@ -1120,31 +1120,16 @@
     return { orderCode, message, whatsappUrl };
   }
 
-  function loadSavedCustomer() {
+  function clearSavedCustomer() {
     try {
-      const saved = JSON.parse(localStorage.getItem("drdersh_customer") || "null");
-      if (!saved) return;
-      if (saved.name) els.custName.value = saved.name;
-      if (saved.phone) els.custPhone.value = saved.phone;
-      if (saved.address) els.custAddress.value = saved.address;
+      localStorage.removeItem("drdersh_customer");
     } catch {
       // ignore
     }
-  }
-
-  function saveCustomer(customer) {
-    try {
-      localStorage.setItem(
-        "drdersh_customer",
-        JSON.stringify({
-          name: customer.name,
-          phone: customer.phone,
-          address: customer.address
-        })
-      );
-    } catch {
-      // ignore
-    }
+    if (els.custName) els.custName.value = "";
+    if (els.custPhone) els.custPhone.value = "";
+    if (els.custAddress) els.custAddress.value = "";
+    if (els.custNotes) els.custNotes.value = "";
   }
 
   let currentHeroSlide = 0;
@@ -1605,11 +1590,10 @@
       });
     }
 
-    // Checkout: Instant In-Page Order (sends silently to restaurant WhatsApp without leaving site!)
+    // Checkout: Instant In-Page Order (sends silently to restaurant system without leaving site!)
     els.instantOrderBtn.addEventListener("click", async () => {
       const customer = validateCheckoutForm();
       if (!customer) return;
-      saveCustomer(customer);
 
       const order = buildOrderReceipt(customer);
       els.instantOrderBtn.disabled = true;
@@ -1624,6 +1608,7 @@
       els.instantOrderBtn.innerHTML = origHtml;
 
       clearCart();
+      clearSavedCustomer();
       closeCartDrawer();
       openReceiptModal(order, autoSent);
     });
@@ -1632,7 +1617,6 @@
     els.whatsappCheckoutBtn.addEventListener("click", () => {
       const customer = validateCheckoutForm();
       if (!customer) return;
-      saveCustomer(customer);
       const order = buildOrderReceipt(customer);
       openReceiptModal(order, false);
       window.open(order.whatsappUrl, "_blank", "noopener,noreferrer");
@@ -1727,8 +1711,8 @@
     renderCart();
   }
 
-  // Initialize
-  loadSavedCustomer();
+  // Initialize (always start with clean blank customer form)
+  clearSavedCustomer();
   applyTheme();
   applyMode();
   bindEvents();
