@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سيستم كاشير وطلبات دكتور درش | Dr. Dersh POS</title>
-  <link rel="icon" type="image/png" href="assets/dr-dersh-logo.png" />
+  <title>كاشير دكتور درش | Dr. Dersh POS</title>
+  <meta name="theme-color" content="#f7941d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="كاشير درش" />
+  <link rel="manifest" href="manifest-pos.json" />
+  <link rel="icon" type="image/png" href="assets/pos-icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/pos-icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -299,6 +306,7 @@
       <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••" autofocus required />
       <p class="lock-err hidden" id="pinErr">الرمز غير صحيح! حاول مرة أخرى.</p>
       <button type="submit" class="btn btn-brand btn-block" id="pinSubmitBtn">دخول لوحة الطلبات 🔓</button>
+      <button type="button" class="btn btn-outline btn-block" id="lockInstallBtn" style="margin-top:10px;">📲 تثبيت التطبيق على الموبايل أو الكمبيوتر</button>
       <p class="lock-hint">الرمز الافتراضي: <strong>1234</strong> — يمكنك تغييره بعد الدخول من زر "تغيير الرمز"</p>
     </form>
   </section>
@@ -315,10 +323,12 @@
           </div>
         </div>
         <div class="top-actions">
+          <button type="button" class="btn btn-green" id="installAppBtn">📲 تثبيت التطبيق</button>
+          <button type="button" class="btn btn-outline" id="notifToggleBtn">📢 تفعيل إشعارات الجهاز</button>
           <button type="button" class="btn btn-outline" id="soundToggleBtn">🔔 الصوت: شغال</button>
           <button type="button" class="btn btn-outline" id="changePinBtn">🔑 تغيير الرمز</button>
           <button type="button" class="btn btn-outline" id="refreshBtn">🔄 تحديث</button>
-          <a href="index.html" target="_blank" class="btn btn-brand">🍔 فتح المنيو</a>
+          <a href="index.html" target="_blank" class="btn btn-brand">🍔 المنيو</a>
         </div>
       </div>
     </header>
@@ -384,6 +394,9 @@
         pinErr: document.getElementById("pinErr"),
         posApp: document.getElementById("posApp"),
         syncStatusPill: document.getElementById("syncStatusPill"),
+        installAppBtn: document.getElementById("installAppBtn"),
+        lockInstallBtn: document.getElementById("lockInstallBtn"),
+        notifToggleBtn: document.getElementById("notifToggleBtn"),
         soundToggleBtn: document.getElementById("soundToggleBtn"),
         changePinBtn: document.getElementById("changePinBtn"),
         refreshBtn: document.getElementById("refreshBtn"),
@@ -490,8 +503,11 @@
         }
 
         if (!isInitial) {
-          const hasBrandNew = fetched.some((o) => !knownIds.has(o.id) && o.status === "new");
-          if (hasBrandNew) playChime();
+          const brandNewOrders = fetched.filter((o) => !knownIds.has(o.id) && o.status === "new");
+          if (brandNewOrders.length > 0) {
+            playChime();
+            brandNewOrders.forEach((o) => notifyNewOrder(o));
+          }
         }
         knownIds = new Set(fetched.map((o) => o.id));
         orders = fetched;
@@ -706,6 +722,102 @@
           alert("❌ تعذر تغيير الرمز. تأكد من الاتصال بالإنترنت.");
         }
       });
+
+      // PWA Service Worker, 1-Tap Install & Native OS Notifications
+      let deferredInstallPrompt = null;
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw-pos.js").catch(() => {});
+      }
+
+      function hideInstallButtonsIfInstalled() {
+        if (isStandalone) {
+          if (els.installAppBtn) els.installAppBtn.classList.add("hidden");
+          if (els.lockInstallBtn) els.lockInstallBtn.classList.add("hidden");
+        }
+      }
+      hideInstallButtonsIfInstalled();
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (els.installAppBtn) els.installAppBtn.classList.remove("hidden");
+        if (els.lockInstallBtn) els.lockInstallBtn.classList.remove("hidden");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        if (els.installAppBtn) els.installAppBtn.classList.add("hidden");
+        if (els.lockInstallBtn) els.lockInstallBtn.classList.add("hidden");
+      });
+
+      async function handleInstallClick() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          return;
+        }
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isIOS) {
+          alert(
+            "لتثبيت تطبيق كاشير دكتور درش على الآيفون:\n1) اضغط زر المشاركة (Share ⬆️) أسفل المتصفح Safari\n2) اختر «إضافة إلى الشاشة الرئيسية / Add to Home Screen»\n3) اضغط «إضافة» وسيظهر التطبيق بأيقونة دكتور درش!"
+          );
+        } else {
+          alert(
+            "لتثبيت التطبيق:\n• على الكمبيوتر (Chrome / Edge): اضغط أيقونة التثبيت (🖥️⬇️) في شريط العنوان بالأعلى ثم «تثبيت».\n• على الأندرويد (Chrome): اضغط القائمة (⋮) بالأعلى ثم «تثبيت التطبيق / Add to Home Screen»."
+          );
+        }
+      }
+
+      if (els.installAppBtn) els.installAppBtn.addEventListener("click", handleInstallClick);
+      if (els.lockInstallBtn) els.lockInstallBtn.addEventListener("click", handleInstallClick);
+
+      function syncNotifButton() {
+        if (!els.notifToggleBtn) return;
+        if (!("Notification" in window)) {
+          els.notifToggleBtn.classList.add("hidden");
+          return;
+        }
+        if (Notification.permission === "granted") {
+          els.notifToggleBtn.textContent = "📢 الإشعارات: مفعّلة ✓";
+          els.notifToggleBtn.classList.add("btn-green");
+        } else if (Notification.permission === "denied") {
+          els.notifToggleBtn.textContent = "🔕 الإشعارات محظورة من المتصفح";
+        } else {
+          els.notifToggleBtn.textContent = "📢 تفعيل إشعارات الجهاز";
+        }
+      }
+      syncNotifButton();
+
+      if (els.notifToggleBtn) {
+        els.notifToggleBtn.addEventListener("click", async () => {
+          if (!("Notification" in window)) return;
+          const perm = await Notification.requestPermission();
+          syncNotifButton();
+          if (perm === "granted") {
+            new Notification("كاشير دكتور درش 🍔", {
+              body: "تم تفعيل إشعارات الطلبات الجديدة بنجاح!",
+              icon: "assets/pos-icon-192.png"
+            });
+          }
+        });
+      }
+
+      function notifyNewOrder(order) {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        try {
+          new Notification(`🍔 طلب جديد #${order.id} — ${order.total} ج.م`, {
+            body: `${order.customer.name} (${order.mode === "delivery" ? "توصيل" : "استلام من الفرع"}) — ${order.customer.phone}`,
+            icon: "assets/pos-icon-192.png",
+            badge: "assets/pos-icon-192.png",
+            tag: order.id
+          });
+        } catch {}
+      }
 
       els.soundToggleBtn.addEventListener("click", () => {
         soundOn = !soundOn;
