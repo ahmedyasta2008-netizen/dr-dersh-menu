@@ -23,7 +23,7 @@ window.RESTAURANT_INFO = {
   hoursEn: "Sat – Thu: 1:00 PM – 3:00 AM | Fri: 3:00 PM – 3:00 AM",
   deliveryTimeAr: "30 - 45 دقيقة",
   deliveryTimeEn: "30 - 45 mins",
-  deliveryFee: 20,
+  deliveryFee: 15,
   currencyAr: "ج.م",
   currencyEn: "EGP"
 };
