@@ -77,7 +77,10 @@
       addressPlaceholder: "الشارع، رقم العمارة، الدور، علامة مميزة...",
       labelPayment: "طريقة الدفع",
       payCash: "كاش عند الاستلام",
-      payWallet: "إنستاباي / فودافون كاش",
+      payWallet: "إنستاباي / محفظة إلكترونية",
+      walletTransferLabel: "رقم التحويل (إنستاباي / المحفظة):",
+      copyNumber: "📋 نسخ الرقم",
+      walletCopiedToast: "تم نسخ رقم التحويل 01043018859 📋",
       labelOrderNotes: "ملاحظات إضافية على الطلب",
       orderNotesPlaceholder: "مثال: رن قبل الوصول بـ 5 دقائق",
       subtotal: "المجموع الفرعي",
@@ -180,7 +183,10 @@
       addressPlaceholder: "Street, building, floor, nearby landmark...",
       labelPayment: "Payment Method",
       payCash: "Cash on Delivery",
-      payWallet: "InstaPay / Vodafone Cash",
+      payWallet: "InstaPay / Mobile Wallet",
+      walletTransferLabel: "Transfer Number (InstaPay / Wallet):",
+      copyNumber: "📋 Copy Number",
+      walletCopiedToast: "Copied transfer number 01043018859 📋",
       labelOrderNotes: "Additional Order Notes",
       orderNotesPlaceholder: "e.g., Call me 5 mins before arrival",
       subtotal: "Subtotal",
@@ -332,6 +338,8 @@
     custAddress: document.getElementById("custAddress"),
     custNotes: document.getElementById("custNotes"),
     addressFieldGroup: document.getElementById("addressFieldGroup"),
+    walletInfoBox: document.getElementById("walletInfoBox"),
+    copyWalletNumBtn: document.getElementById("copyWalletNumBtn"),
     checkoutError: document.getElementById("checkoutError"),
     cartDrawerFooter: document.getElementById("cartDrawerFooter"),
     cartSubtotal: document.getElementById("cartSubtotal"),
@@ -1070,7 +1078,9 @@
     const orderCode = `DR-${Math.floor(1000 + Math.random() * 9000)}`;
     const isDelivery = state.mode === "delivery";
     const payLabel =
-      customer.payment === "cash" ? "كاش عند الاستلام" : "إنستاباي / فودافون كاش";
+      customer.payment === "cash"
+        ? "كاش عند الاستلام"
+        : `إنستاباي / محفظة إلكترونية (${INFO.phone})`;
 
     const lines = [
       `🍔 *طلب جديد — مطعم دكتور درش (Dr/ درش)*`,
@@ -1471,6 +1481,31 @@
         removeCartItem(decodeURIComponent(rem.dataset.removeKey));
       }
     });
+
+    // Payment method toggle (show InstaPay/Wallet number 01043018859)
+    document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (els.walletInfoBox) {
+          els.walletInfoBox.classList.toggle("hidden", radio.value !== "wallet" || !radio.checked);
+        }
+      });
+    });
+
+    if (els.copyWalletNumBtn) {
+      els.copyWalletNumBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(INFO.phone);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = INFO.phone;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        showToast(t("walletCopiedToast"));
+      });
+    }
 
     // Checkout: Instant In-Page Order (sends silently to restaurant WhatsApp without leaving site!)
     els.instantOrderBtn.addEventListener("click", async () => {

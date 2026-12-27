@@ -2272,6 +2272,54 @@ html[dir="ltr"] .cart-drawer {
   accent-color: var(--brand);
 }
 
+.wallet-info-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(247, 148, 29, 0.12);
+  border: 1px solid rgba(247, 148, 29, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wallet-info-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.wallet-info-text strong {
+  font-size: 1rem;
+  color: var(--brand-gold);
+  letter-spacing: 0.04em;
+}
+
+[data-theme="light"] .wallet-info-text strong {
+  color: #b45309;
+}
+
+.btn-copy-wallet {
+  border: 1px solid var(--brand);
+  background: var(--bg-elev);
+  color: var(--text);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-copy-wallet:hover {
+  background: var(--brand);
+  color: #0b0b0e;
+}
+
 .form-error {
   margin: 8px 0 0;
   padding: 9px 12px;
