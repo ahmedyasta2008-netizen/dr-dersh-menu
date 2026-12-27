@@ -1,0 +1,93 @@
+name: Build Dr. Dersh Cashier APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-pos/**'
+      - '.github/workflows/build-cashier-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate Android SDK & Build Signed APK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS=$(ls -d "$SDK"/build-tools/* | sort -V | tail -n 1)
+          PLATFORM=$(ls -d "$SDK"/platforms/android-* | sort -V | tail -n 1)
+          ANDROID_JAR="$PLATFORM/android.jar"
+
+          echo "Using BUILD_TOOLS=$BUILD_TOOLS"
+          echo "Using ANDROID_JAR=$ANDROID_JAR"
+
+          mkdir -p build_apk/res/mipmap-xxxhdpi build_apk/gen build_apk/classes build_apk/dex
+          cp assets/pos-icon-192.png build_apk/res/mipmap-xxxhdpi/ic_launcher.png
+
+          "$BUILD_TOOLS/aapt2" compile --dir build_apk/res -o build_apk/compiled_res.zip
+
+          "$BUILD_TOOLS/aapt2" link \
+            -o build_apk/unsigned.apk \
+            -I "$ANDROID_JAR" \
+            --manifest android-pos/AndroidManifest.xml \
+            --java build_apk/gen \
+            build_apk/compiled_res.zip
+
+          javac -source 11 -target 11 \
+            -classpath "$ANDROID_JAR" \
+            -d build_apk/classes \
+            android-pos/src/com/drdersh/pos/MainActivity.java \
+            build_apk/gen/com/drdersh/pos/R.java
+
+          "$BUILD_TOOLS/d8" \
+            --lib "$ANDROID_JAR" \
+            --output build_apk/dex \
+            $(find build_apk/classes -name '*.class')
+
+          zip -j build_apk/unsigned.apk build_apk/dex/classes.dex
+
+          "$BUILD_TOOLS/zipalign" -f -p 4 build_apk/unsigned.apk build_apk/aligned.apk
+
+          keytool -genkeypair -v \
+            -keystore build_apk/drdersh.jks \
+            -storepass drdersh2026 \
+            -keypass drdersh2026 \
+            -alias drdersh \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Dr Dersh POS, OU=Kitchen, O=Dr Dersh, L=Tahta, S=Sohag, C=EG"
+
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks build_apk/drdersh.jks \
+            --ks-pass pass:drdersh2026 \
+            --key-pass pass:drdersh2026 \
+            --ks-key-alias drdersh \
+            --out Dr-Dersh-Cashier.apk \
+            build_apk/aligned.apk
+
+          "$BUILD_TOOLS/apksigner" verify --verbose Dr-Dersh-Cashier.apk
+          ls -lh Dr-Dersh-Cashier.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dr-Dersh-Cashier-APK
+          path: Dr-Dersh-Cashier.apk
+
+      - name: Publish GitHub Release with APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view cashier-apk >/dev/null 2>&1; then
+            gh release upload cashier-apk Dr-Dersh-Cashier.apk --clobber
+          else
+            gh release create cashier-apk Dr-Dersh-Cashier.apk \
+              --title "تطبيق كاشير دكتور درش (Android APK)" \
+              --notes "تطبيق كاشير واستقبال طلبات مطعم دكتور درش للأندرويد — نزّل ملف Dr-Dersh-Cashier.apk وثبّته مباشرة على الموبايل أو شاركه عبر واتساب."
+          fi

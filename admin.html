@@ -568,7 +568,11 @@
             <div style="font-size:16px;">الإجمالي: <strong>${o.total} ج.م</strong></div>
           </div>
         `;
-        window.print();
+        if (window.AndroidPosBridge && typeof window.AndroidPosBridge.printReceipt === "function") {
+          window.AndroidPosBridge.printReceipt();
+        } else {
+          window.print();
+        }
       }
 
       function renderDashboard() {
@@ -727,7 +731,8 @@
       let deferredInstallPrompt = null;
       const isStandalone =
         window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone === true;
+        window.navigator.standalone === true ||
+        Boolean(window.AndroidPosBridge);
 
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./sw-pos.js").catch(() => {});
