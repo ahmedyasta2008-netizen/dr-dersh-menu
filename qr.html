@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كيو آر منيو دكتور درش | Dr. Dersh QR Poster</title>
+  <link rel="icon" type="image/png" href="assets/dr-dersh-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b0b0e;
+      color: #f8f8fa;
+      font-family: 'Cairo', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      gap: 20px;
+    }
+    .controls {
+      width: 100%;
+      max-width: 440px;
+      background: #16161d;
+      border: 1px solid rgba(247, 148, 29, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .controls label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ffb830;
+    }
+    .controls input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #0e0e13;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      direction: ltr;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ffb830, #f7941d, #ff6b1a);
+      color: #0b0b0e;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(247, 148, 29, 0.5);
+      color: #fff;
+    }
+    .poster {
+      width: 100%;
+      max-width: 440px;
+      background: radial-gradient(circle at top, #1f160d 0%, #0d0d12 72%);
+      border: 3px solid #f7941d;
+      border-radius: 28px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .poster-logo {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 10px;
+      filter: drop-shadow(0 8px 20px rgba(247, 148, 29, 0.45));
+    }
+    .poster h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #ffb830;
+    }
+    .poster-sub {
+      margin: 4px 0 18px;
+      color: #e4e4ee;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .qr-frame {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 16px;
+      display: inline-block;
+      border: 4px solid #f7941d;
+      box-shadow: 0 14px 36px rgba(247, 148, 29, 0.25);
+    }
+    .qr-frame img {
+      width: 240px;
+      height: 240px;
+      display: block;
+    }
+    .poster-url {
+      margin: 14px 0 0;
+      font-size: 0.82rem;
+      color: #ffb830;
+      font-weight: 700;
+      word-break: break-all;
+      direction: ltr;
+    }
+    .poster-meta {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(247, 148, 29, 0.35);
+      font-size: 0.86rem;
+      color: #d4d4df;
+      line-height: 1.75;
+    }
+    .poster-meta strong { color: #fff; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .controls { display: none; }
+      .poster { box-shadow: none; margin: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <label for="urlInput">رابط الموقع (يُملأ تلقائياً بعد الرفع على GitHub Pages):</label>
+    <input type="url" id="urlInput" placeholder="https://username.github.io/dr-dersh-menu/" />
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="updateQrBtn">تحديث الكيو آر 🔄</button>
+      <button type="button" class="btn btn-outline" onclick="window.print()">طباعة البوستر 🖨️</button>
+    </div>
+  </div>
+
+  <main class="poster">
+    <img src="assets/dr-dersh-logo.png" alt="Dr / درش Logo" class="poster-logo" />
+    <h1>امسح الكود واطلب أونلاين!</h1>
+    <p class="poster-sub">تصفح منيو دكتور درش واطلب مباشرة عبر واتساب 🍔🔥</p>
+    <div class="qr-frame">
+      <img id="qrImage" src="" alt="Dr. Dersh Menu QR Code" />
+    </div>
+    <p class="poster-url" id="posterUrlText"></p>
+    <div class="poster-meta">
+      <div>📞 <strong>01043018859</strong> (اتصال وواتساب)</div>
+      <div>📍 ش متفرع من شارع الخليج بجوار معرض هارلي — طهطا، سوهاج</div>
+      <div>🕒 السبت – الخميس: 1 ظهراً – 3 فجراً • الجمعة: 3 عصراً – 3 فجراً</div>
+    </div>
+  </main>
+
+  <script>
+    const urlInput = document.getElementById("urlInput");
+    const qrImage = document.getElementById("qrImage");
+    const posterUrlText = document.getElementById("posterUrlText");
+
+    function getDefaultUrl() {
+      if (window.location.protocol.startsWith("http")) {
+        return window.location.href.replace(/qr\.html.*$/i, "");
+      }
+      return "https://ahmedyasta2008-netizen.github.io/dr-dersh-menu/";
+    }
+
+    function renderQr(url) {
+      const clean = (url || "").trim() || getDefaultUrl();
+      urlInput.value = clean;
+      posterUrlText.textContent = clean;
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&ecc=H&data=${encodeURIComponent(clean)}`;
+    }
+
+    document.getElementById("updateQrBtn").addEventListener("click", () => renderQr(urlInput.value));
+    urlInput.addEventListener("keydown", (e) => { if (e.key === "Enter") renderQr(urlInput.value); });
+    renderQr(getDefaultUrl());
+  </script>
+</body>
+</html>

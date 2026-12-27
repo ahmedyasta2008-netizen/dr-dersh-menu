@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دكتور درش | Dr. Dersh — Burger &amp; Crispy</title>
+  <link rel="icon" type="image/png" href="assets/dr-dersh-logo.png" />
+  <meta name="description" content="اطلب أونلاين من مطعم دكتور درش — برجر استافد مشوي على الفحم، فرايد تشيكن مقرمش، وجبات فحم، دايت، كريبات، ملفوف، ريزو وفرايز. توصيل سريع أو استلام من الفرع." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Announcement Ribbon -->
+  <div class="top-ribbon">
+    <div class="container ribbon-inner">
+      <div class="ribbon-item">
+        <span class="live-dot" id="liveStatusDot"></span>
+        <span id="liveStatusText" data-i18n="openNow">مفتوح الآن • يقبل الطلبات أونلاين</span>
+      </div>
+      <div class="ribbon-item hide-mobile">
+        <span>📍</span>
+        <span data-i18n="addressShort">ش متفرع من شارع الخليج بجوار معرض هارلي — طهطا، سوهاج</span>
+      </div>
+      <a href="tel:01043018859" class="ribbon-phone">
+        <span>📞</span>
+        <span dir="ltr">01043018859</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <!-- Brand Identity -->
+      <a href="#top" class="brand" aria-label="Dr. Dersh Home">
+        <div class="brand-logo">
+          <img src="assets/dr-dersh-logo.png" alt="Dr / درش Burger &amp; Crispy Logo" class="brand-logo-img" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">
+            <span class="brand-dr">Dr/</span>
+            <span data-i18n="brandName">درش</span>
+          </div>
+          <span class="brand-sub">BURGER &amp; CRISPY</span>
+        </div>
+      </a>
+
+      <!-- Order Mode Switcher (TamTam-style Delivery / Pickup) -->
+      <div class="mode-switcher" role="group" aria-label="Order Type">
+        <button type="button" class="mode-btn active" data-mode="delivery">
+          <span>🛵</span>
+          <span data-i18n="delivery">توصيل</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="pickup">
+          <span>🏪</span>
+          <span data-i18n="pickup">استلام من الفرع</span>
+        </button>
+      </div>
+
+      <!-- Header Utility Actions -->
+      <div class="header-actions">
+        <button type="button" class="icon-pill" id="langToggle" title="Switch Language">
+          <span id="langLabel">EN</span>
+        </button>
+        <button type="button" class="icon-pill" id="themeToggle" aria-label="Toggle Theme" title="تغيير المظهر">
+          <span id="themeIcon">☀️</span>
+        </button>
+        <button type="button" class="cart-trigger" id="openCartBtn">
+          <span class="cart-trigger-icon">🛒</span>
+          <span class="cart-trigger-text" data-i18n="cart">السلة</span>
+          <span class="cart-badge" id="headerCartCount">0</span>
+          <span class="cart-total-pill" id="headerCartTotal">0 ج.م</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Showcase Section (TamTam-style dynamic rotating showcase) -->
+    <section class="hero-section">
+      <div class="hero-bg">
+        <img src="assets/hero-burger.jpg" alt="دكتور درش برجر استافد مشوي على الفحم" class="hero-img" id="heroBgImg" />
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="container hero-content">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span>🔥</span>
+            <span data-i18n="heroKicker">برجر استافد مشوي على الفحم 100%</span>
+            <span class="hero-rating-badge">⭐ 4.9</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span data-i18n="heroTitle1">دكتور درش</span>
+            <span class="gradient-text" id="heroSlideTitle" data-i18n="heroTitle2">طعم الاستافد والكرسبي على أصوله</span>
+          </h1>
+
+          <p class="hero-desc" id="heroSlideDesc" data-i18n="heroDesc">
+            ساندوتشات برجر استافد مشوي على الفحم، فرايد تشيكن مقرمش، وجبات فحم، وجبات دايت وأطفال، كريبات، ملفوف، ريزو وفرايز غرقانة صوصات — اطلب دلوقتي والطلب يوصلك برسالة واتساب فورية.
+          </p>
+
+          <!-- Hero Slider Indicators -->
+          <div class="hero-slider-controls" id="heroSliderControls" aria-label="Featured dishes slider">
+            <button type="button" class="hero-dot active" data-slide="0" aria-label="Slide 1"></button>
+            <button type="button" class="hero-dot" data-slide="1" aria-label="Slide 2"></button>
+            <button type="button" class="hero-dot" data-slide="2" aria-label="Slide 3"></button>
+            <button type="button" class="hero-dot" data-slide="3" aria-label="Slide 4"></button>
+          </div>
+
+          <!-- Mobile Order Mode Switcher -->
+          <div class="mode-switcher mode-switcher-mobile" role="group" aria-label="Order Type Mobile">
+            <button type="button" class="mode-btn active" data-mode="delivery">
+              <span>🛵</span>
+              <span data-i18n="delivery">توصيل للمنزل</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="pickup">
+              <span>🏪</span>
+              <span data-i18n="pickup">استلام من الفرع</span>
+            </button>
+          </div>
+
+          <div class="hero-cta-row">
+            <a href="#menuSection" class="btn btn-primary btn-lg">
+              <span data-i18n="browseMenu">تصفح المنيو واطلب الآن</span>
+              <span class="btn-arrow">←</span>
+            </a>
+            <a href="tel:01043018859" class="btn btn-outline btn-lg">
+              <span>📞</span>
+              <span dir="ltr">01043018859</span>
+            </a>
+          </div>
+
+          <!-- Store Info Pills -->
+          <div class="hero-stats">
+            <div class="stat-chip">
+              <span class="stat-icon">⚡</span>
+              <div>
+                <strong data-i18n="statTimeTitle">30 - 45 دقيقة</strong>
+                <small data-i18n="statTimeSub">توصيل سخن وسريع</small>
+              </div>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-icon">🍔</span>
+              <div>
+                <strong data-i18n="statItemsTitle">84 صنف وإضافة</strong>
+                <small data-i18n="statItemsSub">سنجل • دبل • وجبات • إضافات</small>
+              </div>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-icon">📍</span>
+              <div>
+                <strong data-i18n="statBranchTitle">طهطا • شارع الخليج</strong>
+                <small data-i18n="statBranchSub">بجوار معرض هارلي</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Signature Card (Dr. Dersh Mix) -->
+        <aside class="spotlight-card" id="spotlightCard">
+          <div class="spotlight-badge">
+            <span>👑</span>
+            <span data-i18n="signaturePick">الأكثر تميزاً • سبيشيال دكتور درش</span>
+          </div>
+          <div class="spotlight-body">
+            <img src="assets/cutouts/dr-dersh-mix.png" alt="مكس دكتور درش" class="spotlight-thumb" />
+            <div class="spotlight-info">
+              <h2 data-i18n="spotlightName">مكس دكتور درش</h2>
+              <p class="spotlight-en">Dr. Dersh Mix</p>
+              <p class="spotlight-desc" data-i18n="spotlightDesc">
+                قطعة برجر استافد مشوي على الفحم + فرايد تشيكن مقرمش + موتزاريلا ستيكس + حلقة بصل + تركي مدخن + شيدر + رانش
+              </p>
+            </div>
+          </div>
+          <div class="spotlight-footer">
+            <div class="spotlight-price">
+              <span class="price-val">185</span>
+              <span class="price-curr" data-i18n="currency">ج.م</span>
+            </div>
+            <button type="button" class="btn btn-primary" id="spotlightAddBtn">
+              <span>+</span>
+              <span data-i18n="addToCart">أضف للسلة</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Animated Food Showcase Marquee -->
+    <section class="food-marquee-section" aria-label="Featured food gallery">
+      <div class="food-marquee-track" id="foodMarqueeTrack">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- Best Sellers Horizontal Strip -->
+    <section class="bestsellers-section">
+      <div class="container">
+        <div class="section-head-compact">
+          <div>
+            <span class="eyebrow" data-i18n="popularEyebrow">اختيارات الزباين</span>
+            <h2 class="section-title" data-i18n="popularTitle">الأكثر طلباً 🔥</h2>
+          </div>
+          <a href="#menuSection" class="text-link" data-i18n="seeAllMenu">عرض المنيو كامل</a>
+        </div>
+        <div class="bestsellers-strip" id="bestsellersStrip">
+          <!-- Rendered by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Sticky Menu Navigation, Search & Quick Filters -->
+    <section class="menu-controls-wrap" id="menuSection">
+      <div class="container">
+        <div class="controls-top">
+          <!-- Search Bar -->
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="search"
+              id="menuSearch"
+              placeholder="ابحث عن برجر، تشيكن، كريب، ريزو، فرايز..."
+              autocomplete="off"
+            />
+            <button type="button" class="search-clear hidden" id="clearSearch" aria-label="Clear search">✕</button>
+          </div>
+
+          <!-- Quick Mood / Diet Filter Pills -->
+          <div class="quick-filters" id="quickFilters" role="tablist">
+            <button type="button" class="filter-chip active" data-filter="all" data-i18n="filterAll">الكل</button>
+            <button type="button" class="filter-chip" data-filter="bestseller" data-i18n="filterPopular">🔥 الأكثر طلباً</button>
+            <button type="button" class="filter-chip" data-filter="spicy" data-i18n="filterSpicy">🌶️ حار</button>
+            <button type="button" class="filter-chip" data-filter="diet" data-i18n="filterDiet">🥗 دايت</button>
+            <button type="button" class="filter-chip" data-filter="kids" data-i18n="filterKids">🧸 أطفال</button>
+          </div>
+        </div>
+
+        <!-- Horizontal Scrollable Category Tabs -->
+        <nav class="category-tabs" id="categoryTabs" aria-label="Menu Categories">
+          <!-- Rendered by app.js -->
+        </nav>
+      </div>
+    </section>
+
+    <!-- Main Menu Sections Container -->
+    <section class="menu-container-section">
+      <div class="container" id="menuContainer">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- Branch Info & Ordering Banner -->
+    <section class="branch-section" id="branchInfo">
+      <div class="container">
+        <div class="branch-card">
+          <div class="branch-details">
+            <span class="eyebrow" data-i18n="visitUs">زورنا أو اطلب دليفري</span>
+            <h2 class="section-title" data-i18n="branchHeading">فرع مطعم دكتور درش — Dr. Dersh</h2>
+            <p class="branch-sub" data-i18n="branchDesc">
+              نستقبلكم يومياً بأجود أنواع البرجر الاستافد المشوي على الفحم والفرايد تشيكن المقرمش. اطلب مباشرة أونلاين أو اتصل بنا للتوصيل السريع.
+            </p>
+
+            <div class="branch-info-grid">
+              <div class="info-tile">
+                <span class="info-tile-icon">📍</span>
+                <div>
+                  <h4 data-i18n="addressLabel">العنوان</h4>
+                  <p data-i18n="addressFull">ش متفرع من شارع الخليج بجوار معرض هارلي — طهطا، سوهاج</p>
+                </div>
+              </div>
+              <div class="info-tile">
+                <span class="info-tile-icon">📞</span>
+                <div>
+                  <h4 data-i18n="hotlineLabel">رقم الطلبات والواتساب</h4>
+                  <p dir="ltr"><a href="tel:01043018859">01043018859</a></p>
+                </div>
+              </div>
+              <div class="info-tile">
+                <span class="info-tile-icon">🕒</span>
+                <div>
+                  <h4 data-i18n="hoursLabel">مواعيد العمل</h4>
+                  <p data-i18n="hoursFull">السبت – الخميس: 1 ظهراً – 3 فجراً | الجمعة: 3 عصراً – 3 فجراً</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="branch-actions">
+              <a href="https://api.whatsapp.com/send?phone=201043018859" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+                <span>💬</span>
+                <span data-i18n="chatWhatsapp">تواصل عبر واتساب</span>
+              </a>
+              <a href="tel:01043018859" class="btn btn-outline">
+                <span>📞</span>
+                <span data-i18n="callNow">اتصل الآن</span>
+              </a>
+              <a href="https://maps.google.com/maps/search/QFGW%2BC6W%2C%20Tahta%2C%20Sohag%20Governorate%201743272%2C%20Egypt/@26.775950539430195,31.49542059749365,17z?hl=en" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                <span>🗺️</span>
+                <span data-i18n="openMap">افتح الموقع على الخريطة</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="branch-visual">
+            <img src="assets/grilled-meals.jpg" alt="وجبات دكتور درش المشوية على الفحم" />
+            <div class="branch-visual-badge">
+              <span>🛵</span>
+              <div>
+                <strong data-i18n="fastDelivery">دليفري سريع</strong>
+                <small dir="ltr">01043018859</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+          <img src="assets/dr-dersh-logo.png" alt="Dr / درش Logo" class="footer-logo-img" />
+          <div>
+            <strong class="footer-logo">Dr/ درش — BURGER &amp; CRISPY</strong>
+            <p data-i18n="footerTag">طعم البرجر الاستافد المشوي على الفحم والكرسبي المقرمش في كل قطمة.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span data-i18n="copyright">© 2026 مطعم دكتور درش. جميع الحقوق محفوظة.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky Bottom Cart Bar -->
+  <div class="mobile-cart-bar hidden" id="mobileCartBar">
+    <button type="button" class="mobile-cart-btn" id="mobileCartOpenBtn">
+      <div class="mobile-cart-left">
+        <span class="mobile-cart-count" id="mobileCartCount">0</span>
+        <span data-i18n="viewCart">عرض السلة وإتمام الطلب</span>
+      </div>
+      <strong class="mobile-cart-total" id="mobileCartTotal">0 ج.م</strong>
+    </button>
+  </div>
+
+  <!-- Item Customization Modal -->
+  <div class="modal-backdrop hidden" id="itemModalBackdrop" aria-hidden="true">
+    <div class="item-modal" role="dialog" aria-modal="true" aria-labelledby="modalItemTitle">
+      <button type="button" class="modal-close" id="closeItemModal" aria-label="Close">✕</button>
+      <div class="modal-hero">
+        <img id="modalItemImg" src="" alt="" />
+        <div class="modal-hero-fade"></div>
+        <div class="modal-badges" id="modalItemBadges"></div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-title-row">
+          <div>
+            <h3 id="modalItemTitle"></h3>
+            <p class="modal-subtitle" id="modalItemSubtitle"></p>
+          </div>
+          <div class="modal-base-price" id="modalLiveUnitPrice"></div>
+        </div>
+        <p class="modal-desc" id="modalItemDesc"></p>
+
+        <!-- Size Selector (Shown for S/D Sandwiches) -->
+        <div class="modal-section hidden" id="modalSizesSection">
+          <div class="modal-section-head">
+            <h4 data-i18n="chooseSize">اختر الحجم</h4>
+            <span class="req-pill" data-i18n="required">مطلوب</span>
+          </div>
+          <div class="size-options" id="modalSizeOptions"></div>
+        </div>
+
+        <!-- Optional Extras -->
+        <div class="modal-section">
+          <div class="modal-section-head">
+            <h4 data-i18n="chooseExtras">إضافات وصوصات اختيارية</h4>
+            <span class="opt-pill" data-i18n="optional">اختياري</span>
+          </div>
+          <div class="extras-grid" id="modalExtrasGrid"></div>
+        </div>
+
+        <!-- Kitchen Notes -->
+        <div class="modal-section">
+          <div class="modal-section-head">
+            <label for="modalItemNotes" data-i18n="specialNotes">ملاحظات خاصة للمطبخ</label>
+          </div>
+          <textarea id="modalItemNotes" rows="2" placeholder="مثال: بدون خيار مخلل، صوص زيادة، عيش محمص..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="qty-stepper">
+          <button type="button" id="modalQtyMinus" aria-label="Decrease">−</button>
+          <span id="modalQtyVal">1</span>
+          <button type="button" id="modalQtyPlus" aria-label="Increase">+</button>
+        </div>
+        <button type="button" class="btn btn-primary modal-add-btn" id="modalAddToCartBtn">
+          <span data-i18n="addToCart">أضف للسلة</span>
+          <strong id="modalAddPrice">0 ج.م</strong>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-out Shopping Cart & Checkout Drawer -->
+  <div class="drawer-backdrop hidden" id="cartDrawerBackdrop" aria-hidden="true">
+    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
+      <div class="drawer-header">
+        <div>
+          <h3 id="cartDrawerTitle" data-i18n="yourOrder">سلة طلباتك</h3>
+          <span class="drawer-count-sub" id="drawerSubtitle">0 أصناف</span>
+        </div>
+        <div class="drawer-header-actions">
+          <button type="button" class="btn-clear-cart hidden" id="clearCartBtn" data-i18n="clearCart">مسح الكل</button>
+          <button type="button" class="modal-close static-close" id="closeCartBtn" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <!-- Delivery / Pickup Switch Inside Cart -->
+      <div class="drawer-mode-bar">
+        <div class="mode-switcher full-width" role="group">
+          <button type="button" class="mode-btn active" data-mode="delivery">
+            <span>🛵</span>
+            <span data-i18n="delivery">توصيل للمنزل</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="pickup">
+            <span>🏪</span>
+            <span data-i18n="pickup">استلام من الفرع</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer-scroll">
+        <!-- Empty Cart State -->
+        <div class="cart-empty" id="cartEmptyState">
+          <div class="empty-illustration">🍔</div>
+          <h4 data-i18n="cartEmptyTitle">السلة لسه فاضية!</h4>
+          <p data-i18n="cartEmptyDesc">اختار ساندوتشاتك ووجباتك المفضلة من منيو دكتور درش وابدأ طلبك الآن.</p>
+          <button type="button" class="btn btn-primary" id="emptyBrowseBtn" data-i18n="browseMenuShort">تصفح المنيو</button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div class="cart-items-list" id="cartItemsList"></div>
+
+        <!-- Checkout Customer Details Form -->
+        <form class="checkout-form hidden" id="checkoutForm" novalidate>
+          <h4 class="checkout-heading" data-i18n="customerDetails">بيانات استلام الطلب</h4>
+
+          <div class="form-row">
+            <label for="custName" data-i18n="labelName">الاسم *</label>
+            <input type="text" id="custName" required placeholder="اكتب اسمك" />
+          </div>
+
+          <div class="form-row">
+            <label for="custPhone" data-i18n="labelPhone">رقم الموبايل *</label>
+            <input type="tel" id="custPhone" required placeholder="01xxxxxxxxx" dir="ltr" />
+          </div>
+
+          <div class="form-row" id="addressFieldGroup">
+            <label for="custAddress" data-i18n="labelAddress">عنوان التوصيل بالتفصيل *</label>
+            <textarea id="custAddress" rows="2" required placeholder="الشارع، رقم العمارة، الدور، علامة مميزة..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <label data-i18n="labelPayment">طريقة الدفع</label>
+            <div class="payment-options">
+              <label class="payment-pill">
+                <input type="radio" name="paymentMethod" value="cash" checked />
+                <span>💵 <span data-i18n="payCash">كاش عند الاستلام</span></span>
+              </label>
+              <label class="payment-pill">
+                <input type="radio" name="paymentMethod" value="wallet" />
+                <span>📱 <span data-i18n="payWallet">إنستاباي / فودافون كاش</span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="custNotes" data-i18n="labelOrderNotes">ملاحظات إضافية على الطلب</label>
+            <input type="text" id="custNotes" placeholder="مثال: رن قبل الوصول بـ 5 دقائق" />
+          </div>
+
+          <p class="form-error hidden" id="checkoutError"></p>
+        </form>
+      </div>
+
+      <!-- Drawer Sticky Summary & Checkout Actions -->
+      <div class="drawer-footer hidden" id="cartDrawerFooter">
+        <div class="summary-lines">
+          <div class="summary-row">
+            <span data-i18n="subtotal">المجموع الفرعي</span>
+            <strong id="cartSubtotal">0 ج.م</strong>
+          </div>
+          <div class="summary-row">
+            <span id="deliveryFeeLabel" data-i18n="deliveryFee">خدمة التوصيل</span>
+            <strong id="cartDeliveryFee">20 ج.م</strong>
+          </div>
+          <div class="summary-row total-row">
+            <span data-i18n="grandTotal">الإجمالي النهائي</span>
+            <strong id="cartGrandTotal">0 ج.م</strong>
+          </div>
+        </div>
+
+        <div class="checkout-actions">
+          <button type="button" class="btn btn-primary btn-block" id="instantOrderBtn">
+            <span>✅</span>
+            <span data-i18n="confirmOrderNow">تأكيد وإرسال الطلب الآن</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-block btn-sm" id="whatsappCheckoutBtn">
+            <span>💬</span>
+            <span data-i18n="sendWhatsappOrder">إرسال نسخة عبر تطبيق واتساب</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Order Confirmation / Receipt Modal -->
+  <div class="modal-backdrop hidden" id="receiptModalBackdrop" aria-hidden="true">
+    <div class="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <button type="button" class="modal-close static-close receipt-close" id="closeReceiptModal" aria-label="Close">✕</button>
+      <div class="receipt-icon">✅</div>
+      <h3 id="receiptTitle" data-i18n="receiptTitle">تم استلام طلبك بنجاح!</h3>
+      <p class="receipt-sub" id="receiptOrderCode"></p>
+      <p class="receipt-status-note" id="receiptDeliveryNote"></p>
+      <pre class="receipt-box" id="receiptPreviewText"></pre>
+      <div class="receipt-actions">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-block" id="receiptWhatsappLink">
+          <span>💬</span>
+          <span data-i18n="openWhatsappNow">تأكيد إضافي عبر واتساب (اختياري)</span>
+        </a>
+        <button type="button" class="btn btn-outline btn-block" id="copyReceiptBtn">
+          <span>📋</span>
+          <span data-i18n="copyReceipt">نسخ تفاصيل الطلب</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Direct Chat Button -->
+  <a
+    href="https://api.whatsapp.com/send?phone=201043018859&text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D9%85%D8%B7%D8%B9%D9%85%20%D8%AF%D9%83%D8%AA%D9%88%D8%B1%20%D8%AF%D8%B1%D8%B4%D8%8C%20%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B7%D9%84%D8%A8%20%D8%A3%D9%88%D8%B1%D8%AF%D8%B1%20%F0%9F%8D%94"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="floating-wa"
+    aria-label="WhatsApp"
+    title="اطلب أو استفسر عبر واتساب"
+  >
+    <span class="floating-wa-icon">💬</span>
+    <span class="floating-wa-text" data-i18n="whatsappFab">واتساب الطلبات</span>
+  </a>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="menu-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
