@@ -325,7 +325,8 @@
         <div class="top-actions">
           <button type="button" class="btn btn-green" id="installAppBtn">📲 تثبيت التطبيق</button>
           <button type="button" class="btn btn-outline hidden" id="batteryBgBtn">🔋 تشغيل دائم بالخلفية</button>
-          <button type="button" class="btn btn-outline" id="notifToggleBtn">📢 تفعيل إشعارات الجهاز</button>
+          <button type="button" class="btn btn-outline" id="notifToggleBtn">📢 تفعيل إشعارات الخلفية</button>
+          <button type="button" class="btn btn-outline hidden" id="testPushBtn">📨 إشعار تجريبي</button>
           <button type="button" class="btn btn-outline" id="soundToggleBtn">🔔 الصوت: شغال</button>
           <button type="button" class="btn btn-outline" id="changePinBtn">🔑 تغيير الرمز</button>
           <button type="button" class="btn btn-outline" id="refreshBtn">🔄 تحديث</button>
@@ -399,6 +400,7 @@
         batteryBgBtn: document.getElementById("batteryBgBtn"),
         lockInstallBtn: document.getElementById("lockInstallBtn"),
         notifToggleBtn: document.getElementById("notifToggleBtn"),
+        testPushBtn: document.getElementById("testPushBtn"),
         soundToggleBtn: document.getElementById("soundToggleBtn"),
         changePinBtn: document.getElementById("changePinBtn"),
         refreshBtn: document.getElementById("refreshBtn"),
@@ -697,6 +699,8 @@
         if (window.AndroidPosBridge && typeof window.AndroidPosBridge.startBackgroundMonitor === "function") {
           try { window.AndroidPosBridge.startBackgroundMonitor(activePin); } catch {}
         }
+        // Automatically sync existing Web Push subscription to Supabase DB once signed in
+        syncExistingPushSubscription();
         els.pinErr.classList.add("hidden");
         els.lockScreen.classList.add("hidden");
         els.posApp.classList.remove("hidden");
@@ -740,16 +744,103 @@
         }
       });
 
-      // PWA Service Worker, 1-Tap Install & Native OS Notifications
+      // PWA Service Worker, VAPID Web Push Subscription & 1-Tap Install
+      const VAPID_PUBLIC_KEY = SYS.vapidPublicKey || "";
+      const PUSH_FN_URL = SYS.pushFunctionUrl || (SB_URL ? `${SB_URL}/functions/v1/send-order-push` : "");
+      let swRegistration = null;
       let deferredInstallPrompt = null;
       const isStandalone =
         window.matchMedia("(display-mode: standalone)").matches ||
         window.navigator.standalone === true ||
         Boolean(window.AndroidPosBridge);
 
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw-pos.js").catch(() => {});
+      function urlBase64ToUint8Array(base64String) {
+        const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+          outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
       }
+
+      async function savePushSubscriptionToBackend(subscription) {
+        if (!hasSupabase || !activePin || !subscription) return false;
+        const json = subscription.toJSON();
+        if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return false;
+        try {
+          await sbRpc("pos_save_push_subscription", {
+            p_pin: activePin,
+            p_endpoint: json.endpoint,
+            p_p256dh: json.keys.p256dh,
+            p_auth: json.keys.auth,
+            p_user_agent: (navigator.userAgent || "").slice(0, 200)
+          });
+          return true;
+        } catch (err) {
+          console.warn("Failed to save push subscription:", err);
+          return false;
+        }
+      }
+
+      async function ensureServiceWorker() {
+        if (!("serviceWorker" in navigator)) return null;
+        if (swRegistration) return swRegistration;
+        try {
+          swRegistration = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+          await navigator.serviceWorker.ready;
+          navigator.serviceWorker.addEventListener("message", (event) => {
+            if (event.data && event.data.type === "OPEN_ORDER_FROM_PUSH") {
+              fetchOrders(false);
+            }
+          });
+          return swRegistration;
+        } catch (err) {
+          console.warn("SW registration failed:", err);
+          return null;
+        }
+      }
+
+      async function syncExistingPushSubscription() {
+        if (window.AndroidPosBridge) return;
+        const reg = await ensureServiceWorker();
+        if (!reg || !("pushManager" in reg)) return;
+        try {
+          const existing = await reg.pushManager.getSubscription();
+          if (existing) {
+            await savePushSubscriptionToBackend(existing);
+          }
+        } catch {}
+        syncNotifButton();
+      }
+
+      async function subscribeUserToWebPush() {
+        const reg = await ensureServiceWorker();
+        if (!reg || !("pushManager" in reg)) {
+          throw new Error("PUSH_NOT_SUPPORTED");
+        }
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          throw new Error("PERMISSION_DENIED");
+        }
+
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          if (!VAPID_PUBLIC_KEY) {
+            throw new Error("MISSING_VAPID_KEY");
+          }
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        }
+
+        const saved = await savePushSubscriptionToBackend(sub);
+        return { sub, saved };
+      }
+
+      ensureServiceWorker().then(() => syncNotifButton());
 
       function hideInstallButtonsIfInstalled() {
         if (isStandalone) {
@@ -794,27 +885,40 @@
       if (els.installAppBtn) els.installAppBtn.addEventListener("click", handleInstallClick);
       if (els.lockInstallBtn) els.lockInstallBtn.addEventListener("click", handleInstallClick);
 
-      function syncNotifButton() {
+      async function syncNotifButton() {
         if (!els.notifToggleBtn) return;
         if (window.AndroidPosBridge && typeof window.AndroidPosBridge.notifyNewOrder === "function") {
           els.notifToggleBtn.textContent = "📢 تجربة صوت وإشعار الطلب";
           els.notifToggleBtn.classList.add("btn-green");
+          if (els.testPushBtn) els.testPushBtn.classList.add("hidden");
           return;
         }
-        if (!("Notification" in window)) {
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) {
           els.notifToggleBtn.classList.add("hidden");
+          if (els.testPushBtn) els.testPushBtn.classList.add("hidden");
           return;
         }
-        if (Notification.permission === "granted") {
-          els.notifToggleBtn.textContent = "📢 الإشعارات: مفعّلة ✓";
-          els.notifToggleBtn.classList.add("btn-green");
-        } else if (Notification.permission === "denied") {
+        if (Notification.permission === "denied") {
           els.notifToggleBtn.textContent = "🔕 الإشعارات محظورة من المتصفح";
-        } else {
-          els.notifToggleBtn.textContent = "📢 تفعيل إشعارات الجهاز";
+          els.notifToggleBtn.classList.remove("btn-green");
+          if (els.testPushBtn) els.testPushBtn.classList.add("hidden");
+          return;
         }
+        if (Notification.permission === "granted" && swRegistration && "pushManager" in swRegistration) {
+          try {
+            const sub = await swRegistration.pushManager.getSubscription();
+            if (sub) {
+              els.notifToggleBtn.textContent = "🔔 إشعارات الخلفية: مفعّلة ✓";
+              els.notifToggleBtn.classList.add("btn-green");
+              if (els.testPushBtn) els.testPushBtn.classList.remove("hidden");
+              return;
+            }
+          } catch {}
+        }
+        els.notifToggleBtn.textContent = "📢 تفعيل إشعارات الخلفية";
+        els.notifToggleBtn.classList.remove("btn-green");
+        if (els.testPushBtn) els.testPushBtn.classList.add("hidden");
       }
-      syncNotifButton();
 
       if (els.notifToggleBtn) {
         els.notifToggleBtn.addEventListener("click", async () => {
@@ -829,14 +933,72 @@
             playChime();
             return;
           }
-          if (!("Notification" in window)) return;
-          const perm = await Notification.requestPermission();
-          syncNotifButton();
-          if (perm === "granted") {
-            new Notification("كاشير دكتور درش 🍔", {
-              body: "تم تفعيل إشعارات الطلبات الجديدة بنجاح!",
-              icon: "assets/pos-icon-192.png"
+
+          els.notifToggleBtn.disabled = true;
+          try {
+            // If already subscribed, clicking toggles/unsubscribes cleanly
+            if (swRegistration && "pushManager" in swRegistration) {
+              const cur = await swRegistration.pushManager.getSubscription();
+              if (cur && Notification.permission === "granted") {
+                const wantsUnsub = confirm("إشعارات الخلفية مفعّلة بالفعل! هل تريد إلغاء الاشتراك من هذا الجهاز؟");
+                if (wantsUnsub) {
+                  const ep = cur.endpoint;
+                  await cur.unsubscribe();
+                  if (hasSupabase && activePin) {
+                    try { await sbRpc("pos_remove_push_subscription", { p_pin: activePin, p_endpoint: ep }); } catch {}
+                  }
+                  await syncNotifButton();
+                }
+                els.notifToggleBtn.disabled = false;
+                return;
+              }
+            }
+
+            const { saved } = await subscribeUserToWebPush();
+            await syncNotifButton();
+            alert(
+              saved
+                ? "✅ تم تفعيل إشعارات الخلفية (Web Push) بنجاح!\nهتوصلك الطلبات الجديدة حتى لو قفلت المتصفح أو التاب تماماً."
+                : "تم منح إذن الإشعارات، ولكن يرجى تسجيل الدخول أولاً لحفظ الاشتراك في قاعدة البيانات."
+            );
+          } catch (err) {
+            if (String(err.message).includes("PERMISSION_DENIED")) {
+              alert("تم رفض إذن الإشعارات. من فضلك اسمح بالإشعارات من إعدادات المتصفح.");
+            } else {
+              alert("تعذر تفعيل Web Push على هذا المتصفح. تأكد أنك تفتح الموقع عبر HTTPS أو localhost.");
+            }
+            await syncNotifButton();
+          } finally {
+            els.notifToggleBtn.disabled = false;
+          }
+        });
+      }
+
+      if (els.testPushBtn) {
+        els.testPushBtn.addEventListener("click", async () => {
+          if (!PUSH_FN_URL || !activePin) return;
+          els.testPushBtn.disabled = true;
+          const prev = els.testPushBtn.textContent;
+          els.testPushBtn.textContent = "⏳ جاري الإرسال...";
+          try {
+            const res = await fetch(PUSH_FN_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "test", pin: activePin })
             });
+            const data = await res.json();
+            if (res.ok && data.sent > 0) {
+              alert(`✅ تم إرسال إشعار Web Push حقيقي من السيرفر إلى ${data.sent} جهاز!`);
+            } else if (res.ok && data.totalSubscribers === 0) {
+              alert("⚠️ لا توجد أجهزة مشتركة حالياً. اضغط «تفعيل إشعارات الخلفية» أولاً.");
+            } else {
+              alert(`⚠️ تعذر الإرسال: ${JSON.stringify(data)}`);
+            }
+          } catch (err) {
+            alert("❌ تعذر الاتصال بسيرفر الإشعارات.");
+          } finally {
+            els.testPushBtn.disabled = false;
+            els.testPushBtn.textContent = prev;
           }
         });
       }

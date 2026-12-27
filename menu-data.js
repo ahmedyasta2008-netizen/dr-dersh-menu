@@ -20,6 +20,8 @@ window.RESTAURANT_INFO = {
   orderSystem: {
     supabaseUrl: "https://kohnhmnbsgkvynhkqhva.supabase.co",
     supabasePublishableKey: "sb_publishable_n2bmKYTI59yhpIJF_07SpA_RXwTJPcv",
+    vapidPublicKey: "BDEfALgUIEGxolk_IgRtiOjz0xKN7kJzNgShMXKPPkDFXHbmOQqfCNMxKE8aCHxo0kB01yPCnQuG8asvWXsbJU4",
+    pushFunctionUrl: "https://kohnhmnbsgkvynhkqhva.supabase.co/functions/v1/send-order-push",
     firebaseDbUrl: ""
   },
   addressAr: "ش متفرع من شارع الخليج بجوار معرض هارلي — طهطا، سوهاج",
