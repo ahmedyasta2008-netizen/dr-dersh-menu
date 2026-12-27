@@ -16,6 +16,14 @@ window.RESTAURANT_INFO = {
     callmebotApiKey: "",
     webhookUrl: ""
   },
+  // Restaurant Cloud Order System (Supabase / Firebase / Custom Endpoint)
+  // Leave blank for local browser testing; connect Supabase for live multi-device cashier sync!
+  orderSystem: {
+    supabaseUrl: "",
+    supabaseAnonKey: "",
+    firebaseDbUrl: "",
+    adminPin: "1234"
+  },
   addressAr: "ش متفرع من شارع الخليج بجوار معرض هارلي — طهطا، سوهاج",
   addressEn: "Branch St. off El-Khaleeg St., next to Harley Showroom — Tahta, Sohag",
   mapsUrl: "https://maps.google.com/maps/search/QFGW%2BC6W%2C%20Tahta%2C%20Sohag%20Governorate%201743272%2C%20Egypt/@26.775950539430195,31.49542059749365,17z?hl=en",

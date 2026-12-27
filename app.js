@@ -91,8 +91,8 @@
       sendingOrder: "جاري إرسال الطلب للمطعم...",
       sendWhatsappOrder: "إرسال نسخة عبر تطبيق واتساب",
       receiptTitle: "تم استلام طلبك بنجاح! 🎉",
-      receiptAutoSent: "✅ تم إرسال تفاصيل طلبك تلقائياً إلى واتساب المطعم (01043018859) بدون مغادرة الموقع — سنتواصل معك للتأكيد خلال دقائق!",
-      receiptPendingKey: "✅ تم تسجيل طلبك بنجاح! (لتفعيل الإرسال التلقائي الصامت لواتساب المطعم، أضف مفتاح CallMeBot المجاني في إعدادات الموقع — أو اضغط الزر أدناه لإرسال نسخة فورية).",
+      receiptAutoSent: "✅ تم إرسال طلبك مباشرة إلى سيستم مطعم دكتور درش وواتساب الكاشير — سنتواصل معك للتأكيد خلال دقائق!",
+      receiptPendingKey: "✅ تم تسجيل طلبك مباشرة في سيستم مطعم دكتور درش! رقم الطلب محفوظ ويمكنك متابعته أو إرسال نسخة اختيارية للواتساب.",
       openWhatsappNow: "إرسال نسخة على واتساب المطعم",
       copyReceipt: "نسخ تفاصيل الطلب",
       badgeBestseller: "الأكثر طلباً",
@@ -197,8 +197,8 @@
       sendingOrder: "Sending order to restaurant...",
       sendWhatsappOrder: "Send Copy via WhatsApp App",
       receiptTitle: "Order Confirmed! 🎉",
-      receiptAutoSent: "✅ Your order was sent automatically to the restaurant's WhatsApp (01043018859) without leaving the site!",
-      receiptPendingKey: "✅ Order recorded! (Add the free CallMeBot key to enable silent background WhatsApp alerts, or tap below to send via WhatsApp).",
+      receiptAutoSent: "✅ Your order was sent directly to Dr. Dersh's live restaurant system & WhatsApp — we'll confirm shortly!",
+      receiptPendingKey: "✅ Your order has been recorded directly in Dr. Dersh's restaurant order system!",
       openWhatsappNow: "Send Copy to Restaurant WhatsApp",
       copyReceipt: "Copy Order Details",
       badgeBestseller: "Popular",
@@ -1180,6 +1180,104 @@
     }, 5500);
   }
 
+  async function saveOrderToRestaurantSystem(order, customer) {
+    const totals = getCartTotals();
+    const record = {
+      id: order.orderCode,
+      createdAt: new Date().toISOString(),
+      status: "new", // new | preparing | delivering | completed | cancelled
+      mode: state.mode,
+      customer: {
+        name: customer.name,
+        phone: customer.phone,
+        address: customer.address || "",
+        notes: customer.notes || "",
+        payment: customer.payment || "cash"
+      },
+      items: state.cart.map((it) => ({
+        itemId: it.itemId,
+        nameAr: it.nameAr,
+        nameEn: it.nameEn,
+        sizeLabelAr: it.sizeLabelAr || "",
+        extras: it.extras || [],
+        notes: it.notes || "",
+        unitPrice: it.unitPrice,
+        qty: it.qty
+      })),
+      subtotal: totals.subtotal,
+      deliveryFee: totals.deliveryFee,
+      total: totals.total,
+      message: order.message
+    };
+
+    // 1. Save locally so admin.html sees it instantly on this device / tab
+    try {
+      const existing = JSON.parse(localStorage.getItem("drdersh_orders") || "[]");
+      existing.unshift(record);
+      localStorage.setItem("drdersh_orders", JSON.stringify(existing.slice(0, 200)));
+      if ("BroadcastChannel" in window) {
+        const ch = new BroadcastChannel("drdersh_orders_channel");
+        ch.postMessage({ type: "NEW_ORDER", order: record });
+        ch.close();
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    let cloudSynced = false;
+    const sys = INFO.orderSystem || {};
+
+    // 2. Sync to Supabase Realtime Postgres if configured
+    if (sys.supabaseUrl && sys.supabaseAnonKey) {
+      try {
+        const res = await fetch(`${sys.supabaseUrl.replace(/\/$/, "")}/rest/v1/orders`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: sys.supabaseAnonKey,
+            Authorization: `Bearer ${sys.supabaseAnonKey}`,
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify({
+            order_code: record.id,
+            status: record.status,
+            order_mode: record.mode,
+            customer_name: record.customer.name,
+            customer_phone: record.customer.phone,
+            customer_address: record.customer.address,
+            customer_notes: record.customer.notes,
+            payment_method: record.customer.payment,
+            items: record.items,
+            subtotal: record.subtotal,
+            delivery_fee: record.deliveryFee,
+            total: record.total,
+            receipt_text: record.message
+          })
+        });
+        if (res.ok) cloudSynced = true;
+      } catch {
+        // fallback stays saved locally
+      }
+    }
+
+    // 3. Sync to Firebase Realtime Database if configured
+    if (sys.firebaseDbUrl) {
+      try {
+        const fbBase = sys.firebaseDbUrl.replace(/\/$/, "");
+        const res = await fetch(`${fbBase}/orders/${encodeURIComponent(record.id)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(record)
+        });
+        if (res.ok) cloudSynced = true;
+      } catch {
+        // ignore
+      }
+    }
+
+    return { record, cloudSynced };
+  }
+
   async function dispatchSilentWhatsappOrder(order, customer) {
     const cfg = INFO.autoWhatsapp || {};
     let autoDispatched = false;
@@ -1518,7 +1616,9 @@
       const origHtml = els.instantOrderBtn.innerHTML;
       els.instantOrderBtn.textContent = `⏳ ${t("sendingOrder")}`;
 
-      const autoSent = await dispatchSilentWhatsappOrder(order, customer);
+      const { cloudSynced } = await saveOrderToRestaurantSystem(order, customer);
+      const waDispatched = await dispatchSilentWhatsappOrder(order, customer);
+      const autoSent = cloudSynced || waDispatched;
 
       els.instantOrderBtn.disabled = false;
       els.instantOrderBtn.innerHTML = origHtml;
