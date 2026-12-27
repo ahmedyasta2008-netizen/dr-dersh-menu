@@ -298,8 +298,8 @@
       <p>أدخل رمز الدخول لمتابعة الطلبات الواردة من الموقع</p>
       <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••" autofocus required />
       <p class="lock-err hidden" id="pinErr">الرمز غير صحيح! حاول مرة أخرى.</p>
-      <button type="submit" class="btn btn-brand btn-block">دخول لوحة الطلبات 🔓</button>
-      <p class="lock-hint">الرمز الافتراضي للتجربة: <strong>1234</strong> (يمكنك تغييره من ملف الإعدادات)</p>
+      <button type="submit" class="btn btn-brand btn-block" id="pinSubmitBtn">دخول لوحة الطلبات 🔓</button>
+      <p class="lock-hint">الرمز الافتراضي: <strong>1234</strong> — يمكنك تغييره بعد الدخول من زر "تغيير الرمز"</p>
     </form>
   </section>
 
@@ -316,6 +316,7 @@
         </div>
         <div class="top-actions">
           <button type="button" class="btn btn-outline" id="soundToggleBtn">🔔 الصوت: شغال</button>
+          <button type="button" class="btn btn-outline" id="changePinBtn">🔑 تغيير الرمز</button>
           <button type="button" class="btn btn-outline" id="refreshBtn">🔄 تحديث</button>
           <a href="index.html" target="_blank" class="btn btn-brand">🍔 فتح المنيو</a>
         </div>
@@ -364,23 +365,27 @@
     (() => {
       const INFO = window.RESTAURANT_INFO || {};
       const SYS = INFO.orderSystem || {};
-      const EXPECTED_PIN = String(SYS.adminPin || "1234");
-      const hasSupabase = Boolean(SYS.supabaseUrl && SYS.supabaseAnonKey);
-      const hasFirebase = Boolean(SYS.firebaseDbUrl);
+      const SB_URL = (SYS.supabaseUrl || "").replace(/\/$/, "");
+      const SB_KEY = SYS.supabasePublishableKey || SYS.supabaseAnonKey || "";
+      const hasSupabase = Boolean(SB_URL && SB_KEY);
 
+      let activePin = sessionStorage.getItem("drdersh_pos_pin") || "";
       let orders = [];
       let currentFilter = "all";
       let soundOn = true;
       let knownIds = new Set();
+      let pollTimer = null;
 
       const els = {
         lockScreen: document.getElementById("lockScreen"),
         pinForm: document.getElementById("pinForm"),
         pinInput: document.getElementById("pinInput"),
+        pinSubmitBtn: document.getElementById("pinSubmitBtn"),
         pinErr: document.getElementById("pinErr"),
         posApp: document.getElementById("posApp"),
         syncStatusPill: document.getElementById("syncStatusPill"),
         soundToggleBtn: document.getElementById("soundToggleBtn"),
+        changePinBtn: document.getElementById("changePinBtn"),
         refreshBtn: document.getElementById("refreshBtn"),
         statusTabs: document.getElementById("statusTabs"),
         ordersGrid: document.getElementById("ordersGrid"),
@@ -390,6 +395,22 @@
         statDoneOrders: document.getElementById("statDoneOrders"),
         printArea: document.getElementById("printArea")
       };
+
+      async function sbRpc(fnName, payload) {
+        const res = await fetch(`${SB_URL}/rest/v1/rpc/${fnName}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SB_KEY
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const errBody = await res.text();
+          throw new Error(errBody || `HTTP ${res.status}`);
+        }
+        return res.json();
+      }
 
       function playChime() {
         if (!soundOn) return;
@@ -421,55 +442,45 @@
       async function fetchOrders(isInitial = false) {
         let fetched = [];
         if (hasSupabase) {
-          els.syncStatusPill.textContent = "🟢 متصل بالسيرفر السحابي (Supabase Live)";
-          els.syncStatusPill.classList.remove("local-only");
           try {
-            const res = await fetch(
-              `${SYS.supabaseUrl.replace(/\/$/, "")}/rest/v1/orders?select=*&order=created_at.desc&limit=100`,
-              {
-                headers: {
-                  apikey: SYS.supabaseAnonKey,
-                  Authorization: `Bearer ${SYS.supabaseAnonKey}`
-                }
-              }
-            );
-            if (res.ok) {
-              const rows = await res.json();
-              fetched = rows.map((r) => ({
-                id: r.order_code,
-                dbId: r.id,
-                createdAt: r.created_at,
-                status: r.status || "new",
-                mode: r.order_mode || "delivery",
-                customer: {
-                  name: r.customer_name,
-                  phone: r.customer_phone,
-                  address: r.customer_address || "",
-                  notes: r.customer_notes || "",
-                  payment: r.payment_method || "cash"
-                },
-                items: r.items || [],
-                subtotal: r.subtotal || 0,
-                deliveryFee: r.delivery_fee || 0,
-                total: r.total || 0,
-                message: r.receipt_text || ""
-              }));
+            const rows = await sbRpc("pos_get_orders", { p_pin: activePin });
+            els.syncStatusPill.textContent = "🟢 متصل لايف بقاعدة البيانات (Supabase Cloud)";
+            els.syncStatusPill.classList.remove("local-only");
+            fetched = (rows || []).map((r) => ({
+              id: r.order_code,
+              dbId: r.id,
+              createdAt: r.created_at,
+              status: r.status || "new",
+              mode: r.order_mode || "delivery",
+              customer: {
+                name: r.customer_name,
+                phone: r.customer_phone,
+                address: r.customer_address || "",
+                notes: r.customer_notes || "",
+                payment: r.payment_method || "cash"
+              },
+              items: r.items || [],
+              subtotal: r.subtotal || 0,
+              deliveryFee: r.delivery_fee || 0,
+              total: r.total || 0,
+              message: r.receipt_text || ""
+            }));
+          } catch (err) {
+            if (String(err.message).includes("INVALID_PIN")) {
+              sessionStorage.removeItem("drdersh_pos_pin");
+              activePin = "";
+              clearInterval(pollTimer);
+              els.posApp.classList.add("hidden");
+              els.lockScreen.classList.remove("hidden");
+              els.pinErr.classList.remove("hidden");
+              return false;
             }
-          } catch {}
-        } else if (hasFirebase) {
-          els.syncStatusPill.textContent = "🟢 متصل بالسيرفر السحابي (Firebase Live)";
-          els.syncStatusPill.classList.remove("local-only");
-          try {
-            const res = await fetch(`${SYS.firebaseDbUrl.replace(/\/$/, "")}/orders.json`);
-            if (res.ok) {
-              const obj = (await res.json()) || {};
-              fetched = Object.values(obj).sort(
-                (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-              );
-            }
-          } catch {}
+            els.syncStatusPill.textContent = "🟠 جاري إعادة الاتصال بـ Supabase...";
+            els.syncStatusPill.classList.add("local-only");
+            return false;
+          }
         } else {
-          els.syncStatusPill.textContent = "🟠 وضع التجربة المحلي (اربط Supabase لاستقبال طلبات كل الموبايلات)";
+          els.syncStatusPill.textContent = "🟠 وضع محلي";
           els.syncStatusPill.classList.add("local-only");
           try {
             fetched = JSON.parse(localStorage.getItem("drdersh_orders") || "[]");
@@ -478,7 +489,6 @@
           }
         }
 
-        // Detect new incoming order for chime alert
         if (!isInitial) {
           const hasBrandNew = fetched.some((o) => !knownIds.has(o.id) && o.status === "new");
           if (hasBrandNew) playChime();
@@ -486,6 +496,7 @@
         knownIds = new Set(fetched.map((o) => o.id));
         orders = fetched;
         renderDashboard();
+        return true;
       }
 
       async function updateStatus(orderId, newStatus) {
@@ -496,25 +507,11 @@
 
         if (hasSupabase && target.dbId) {
           try {
-            await fetch(
-              `${SYS.supabaseUrl.replace(/\/$/, "")}/rest/v1/orders?id=eq.${target.dbId}`,
-              {
-                method: "PATCH",
-                headers: {
-                  "Content-Type": "application/json",
-                  apikey: SYS.supabaseAnonKey,
-                  Authorization: `Bearer ${SYS.supabaseAnonKey}`
-                },
-                body: JSON.stringify({ status: newStatus })
-              }
-            );
-          } catch {}
-        } else if (hasFirebase) {
-          try {
-            await fetch(
-              `${SYS.firebaseDbUrl.replace(/\/$/, "")}/orders/${encodeURIComponent(orderId)}/status.json`,
-              { method: "PUT", body: JSON.stringify(newStatus) }
-            );
+            await sbRpc("pos_update_order_status", {
+              p_pin: activePin,
+              p_order_id: target.dbId,
+              p_status: newStatus
+            });
           } catch {}
         } else {
           localStorage.setItem("drdersh_orders", JSON.stringify(orders));
@@ -653,34 +650,60 @@
           .join("");
       }
 
-      // Unlock with PIN
-      function unlock() {
+      // Unlock with PIN (verified securely against Supabase!)
+      async function unlock(pinCandidate) {
+        activePin = pinCandidate;
+        els.pinSubmitBtn.disabled = true;
+        els.pinSubmitBtn.textContent = "⏳ جاري التحقق...";
+
+        const ok = await fetchOrders(true);
+        els.pinSubmitBtn.disabled = false;
+        els.pinSubmitBtn.textContent = "دخول لوحة الطلبات 🔓";
+
+        if (!ok) {
+          els.pinErr.classList.remove("hidden");
+          els.pinInput.select();
+          return;
+        }
+
+        sessionStorage.setItem("drdersh_pos_pin", activePin);
+        els.pinErr.classList.add("hidden");
         els.lockScreen.classList.add("hidden");
         els.posApp.classList.remove("hidden");
-        fetchOrders(true);
-        setInterval(() => fetchOrders(false), 6000);
+
+        clearInterval(pollTimer);
+        pollTimer = setInterval(() => fetchOrders(false), 4500);
         if ("BroadcastChannel" in window) {
           const ch = new BroadcastChannel("drdersh_orders_channel");
           ch.onmessage = () => fetchOrders(false);
         }
-        window.addEventListener("storage", (e) => {
-          if (e.key === "drdersh_orders") fetchOrders(false);
-        });
       }
 
-      if (sessionStorage.getItem("drdersh_pos_auth") === "1") {
-        unlock();
+      if (activePin) {
+        unlock(activePin);
       }
 
       els.pinForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        if (els.pinInput.value.trim() === EXPECTED_PIN) {
-          sessionStorage.setItem("drdersh_pos_auth", "1");
-          els.pinErr.classList.add("hidden");
-          unlock();
-        } else {
-          els.pinErr.classList.remove("hidden");
-          els.pinInput.select();
+        const entered = els.pinInput.value.trim();
+        if (!entered) return;
+        unlock(entered);
+      });
+
+      els.changePinBtn.addEventListener("click", async () => {
+        if (!hasSupabase) return;
+        const newPin = prompt("اكتب رمز الدخول الجديد (من 4 إلى 12 رقم):");
+        if (!newPin || newPin.trim().length < 4) {
+          alert("الرمز يجب أن يكون 4 أرقام على الأقل.");
+          return;
+        }
+        try {
+          await sbRpc("pos_change_pin", { p_old_pin: activePin, p_new_pin: newPin.trim() });
+          activePin = newPin.trim();
+          sessionStorage.setItem("drdersh_pos_pin", activePin);
+          alert("✅ تم تغيير رمز دخول الكاشير بنجاح!");
+        } catch {
+          alert("❌ تعذر تغيير الرمز. تأكد من الاتصال بالإنترنت.");
         }
       });
 

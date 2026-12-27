@@ -1227,15 +1227,15 @@
     let cloudSynced = false;
     const sys = INFO.orderSystem || {};
 
-    // 2. Sync to Supabase Realtime Postgres if configured
-    if (sys.supabaseUrl && sys.supabaseAnonKey) {
+    // 2. Sync to Supabase Live Postgres (uses modern publishable key via apikey header)
+    const sbKey = sys.supabasePublishableKey || sys.supabaseAnonKey;
+    if (sys.supabaseUrl && sbKey) {
       try {
         const res = await fetch(`${sys.supabaseUrl.replace(/\/$/, "")}/rest/v1/orders`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            apikey: sys.supabaseAnonKey,
-            Authorization: `Bearer ${sys.supabaseAnonKey}`,
+            apikey: sbKey,
             Prefer: "return=minimal"
           },
           body: JSON.stringify({

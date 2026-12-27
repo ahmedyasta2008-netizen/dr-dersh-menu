@@ -16,13 +16,11 @@ window.RESTAURANT_INFO = {
     callmebotApiKey: "",
     webhookUrl: ""
   },
-  // Restaurant Cloud Order System (Supabase / Firebase / Custom Endpoint)
-  // Leave blank for local browser testing; connect Supabase for live multi-device cashier sync!
+  // Restaurant Cloud Order System (Live Supabase Backend!)
   orderSystem: {
-    supabaseUrl: "",
-    supabaseAnonKey: "",
-    firebaseDbUrl: "",
-    adminPin: "1234"
+    supabaseUrl: "https://kohnhmnbsgkvynhkqhva.supabase.co",
+    supabasePublishableKey: "sb_publishable_n2bmKYTI59yhpIJF_07SpA_RXwTJPcv",
+    firebaseDbUrl: ""
   },
   addressAr: "ش متفرع من شارع الخليج بجوار معرض هارلي — طهطا، سوهاج",
   addressEn: "Branch St. off El-Khaleeg St., next to Harley Showroom — Tahta, Sohag",
