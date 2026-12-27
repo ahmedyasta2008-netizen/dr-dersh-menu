@@ -16,6 +16,17 @@
       closedBannerTitle: "المطعم مغلق حالياً — الطلب أونلاين متوقف حتى موعد الفتح",
       closedToast: (nextTxt) => `🔒 المطعم مغلق حالياً — ${nextTxt}`,
       closedShort: "مغلق الآن",
+      layerHudTitle: "كل طبقة وليها حكاية",
+      layerTempLabel: "مشوي طازج على الفحم",
+      layersWord: "طبقات",
+      layerInteractHint: "حرّك الشريط أو اضغط على أي طبقة لرؤية المكون بالتفصيل ✨",
+      explodeBtn: "فكّك الساندوتش",
+      stackBtn: "جمّع الساندوتش",
+      scrubStacked: "مُجمّع",
+      scrubExploded: "مُفكّك",
+      modalExplodeLabel: "💥 فكّك المكونات",
+      modalStackLabel: "🍔 جمّع الساندوتش",
+      cardLayersBadge: "💥 فكّك",
       addressShort: INFO.addressAr,
       brandName: "درش",
       delivery: "توصيل للمنزل",
@@ -128,6 +139,17 @@
       closedBannerTitle: "Restaurant is currently closed — Online ordering resumes at opening time",
       closedToast: (nextTxt) => `🔒 Currently closed — ${nextTxt}`,
       closedShort: "Closed",
+      layerHudTitle: "Every Layer Tells a Story",
+      layerTempLabel: "Freshly Charcoal-Grilled",
+      layersWord: "Layers",
+      layerInteractHint: "Drag the slider or hover any layer to inspect every ingredient ✨",
+      explodeBtn: "Explode Burger",
+      stackBtn: "Stack Burger",
+      scrubStacked: "Stacked",
+      scrubExploded: "Exploded",
+      modalExplodeLabel: "💥 Explode Layers",
+      modalStackLabel: "🍔 Stack Burger",
+      cardLayersBadge: "💥 Layers",
       addressShort: INFO.addressEn,
       brandName: "Dersh",
       delivery: "Delivery",
@@ -269,6 +291,81 @@
     }
   ];
 
+  // Exact anatomical exploded-view layer presets matched to cutout PNG seams
+  const EXPLODE_PRESETS = {
+    "dr-dersh-mix": {
+      temp: "260°C",
+      tempAr: "مكس الفحم × الكرسبي",
+      tempEn: "Charcoal × Crispy Mix",
+      layers: [
+        { top: 0, bot: 76, ar: "عيش بريوش بالسمسم", en: "Toasted Brioche Bun" },
+        { top: 24, bot: 65, ar: "خس + طماطم + مخلل + رانش", en: "Lettuce, Tomato & Pickles" },
+        { top: 35, bot: 58, ar: "تركي مدخن", en: "Smoked Turkey" },
+        { top: 42, bot: 50, ar: "حلقة بصل ذهبية", en: "Crispy Onion Ring" },
+        { top: 50, bot: 39, ar: "موتزاريلا ستيكس + رانش", en: "Mozzarella Sticks & Ranch" },
+        { top: 61, bot: 27, ar: "فرايد تشيكن مقرمش", en: "Crispy Fried Chicken" },
+        { top: 73, bot: 13, ar: "برجر استافد + شيدر سايح", en: "Stuffed Beef & Cheddar" },
+        { top: 87, bot: 0, ar: "قاعدة البريوش المحمص", en: "Brioche Base" }
+      ]
+    },
+    "burger-lava": {
+      temp: "265°C",
+      tempAr: "حار • صوص فاير ولافا",
+      tempEn: "Spicy • Fire Lava Sauce",
+      layers: [
+        { top: 0, bot: 72, ar: "عيش بريوش محمص", en: "Toasted Brioche Bun" },
+        { top: 28, bot: 59, ar: "بيف مدخن + هالبينو + لافا", en: "Smoked Beef & Jalapeño" },
+        { top: 41, bot: 47, ar: "موتزاريلا ستيكس سايحة", en: "Mozzarella Sticks" },
+        { top: 53, bot: 37, ar: "حلقات بصل مقرمشة", en: "Crispy Onion Rings" },
+        { top: 63, bot: 24, ar: "برجر استافد + شيدر", en: "Stuffed Beef & Cheddar" },
+        { top: 76, bot: 14, ar: "خيار مخلل + خس طازج", en: "Pickles & Fresh Lettuce" },
+        { top: 86, bot: 0, ar: "قاعدة البريوش المحمص", en: "Brioche Base" }
+      ]
+    },
+    "burger-ranch": {
+      temp: "255°C",
+      tempAr: "كريمي • صوص رانش",
+      tempEn: "Creamy Ranch Signature",
+      layers: [
+        { top: 0, bot: 74, ar: "عيش بريوش بالسمسم", en: "Sesame Brioche Bun" },
+        { top: 26, bot: 61, ar: "صوص رانش + حلقات بصل", en: "Ranch & Onion Rings" },
+        { top: 39, bot: 45, ar: "موتزاريلا ستيكس ذهبية", en: "Mozzarella Sticks" },
+        { top: 55, bot: 37, ar: "بيف مدخن مقرمش", en: "Smoked Beef" },
+        { top: 63, bot: 24, ar: "برجر استافد + شيدر سايح", en: "Stuffed Beef & Cheddar" },
+        { top: 76, bot: 12, ar: "طماطم + مخلل + خس", en: "Tomato, Pickles & Lettuce" },
+        { top: 88, bot: 0, ar: "قاعدة البريوش المحمص", en: "Brioche Base" }
+      ]
+    },
+    "burger-cheetos": {
+      temp: "260°C",
+      tempAr: "كرانش • شيتوس وديكسي",
+      tempEn: "Crunch • Cheetos & Dixie",
+      layers: [
+        { top: 0, bot: 69, ar: "عيش بريوش لامع", en: "Glossy Brioche Bun" },
+        { top: 31, bot: 55, ar: "قطع شيتوس + حلقة بصل", en: "Crunchy Cheetos & Ring" },
+        { top: 45, bot: 42, ar: "موتزاريلا + خس ومخلل", en: "Mozzarella & Pickles" },
+        { top: 58, bot: 33, ar: "بيف مدخن + صوص ديكسي", en: "Smoked Beef & Dixie" },
+        { top: 67, bot: 21, ar: "برجر استافد مشوي ع الفحم", en: "Charcoal Stuffed Patty" },
+        { top: 79, bot: 0, ar: "قاعدة البريوش المحمص", en: "Brioche Base" }
+      ]
+    },
+    "chicken-ranch": {
+      temp: "190°C",
+      tempAr: "فرايد تشيكن كريسبي ذهبي",
+      tempEn: "Golden Crispy Chicken",
+      layers: [
+        { top: 0, bot: 66, ar: "عيش بريوش بالسمسم", en: "Sesame Brioche Bun" },
+        { top: 34, bot: 53, ar: "حلقات بصل + هالبينو + صوصات", en: "Onion Rings & Sauces" },
+        { top: 47, bot: 44, ar: "تركي مدخن + شيدر سايح", en: "Smoked Turkey & Cheddar" },
+        { top: 56, bot: 29, ar: "فرايد تشيكن كريسبي", en: "Crispy Fried Chicken" },
+        { top: 71, bot: 15, ar: "طماطم + خس طازج + رانش", en: "Tomato, Lettuce & Ranch" },
+        { top: 85, bot: 0, ar: "قاعدة البريوش المحمص", en: "Brioche Base" }
+      ]
+    }
+  };
+
+  const SHOWCASE_IDS = ["dr-dersh-mix", "burger-lava", "burger-ranch", "burger-cheetos", "chicken-ranch"];
+
   // Application State
   const state = {
     lang: localStorage.getItem("drdersh_lang") || "ar",
@@ -315,6 +412,19 @@
     heroSlideDesc: document.getElementById("heroSlideDesc"),
     heroSliderControls: document.getElementById("heroSliderControls"),
     foodMarqueeTrack: document.getElementById("foodMarqueeTrack"),
+    layerStageCard: document.getElementById("layerStageCard"),
+    layerDishSwitcher: document.getElementById("layerDishSwitcher"),
+    layerTempVal: document.getElementById("layerTempVal"),
+    layerDishTitle: document.getElementById("layerDishTitle"),
+    layerDishEn: document.getElementById("layerDishEn"),
+    layerCountVal: document.getElementById("layerCountVal"),
+    layerDishPrice: document.getElementById("layerDishPrice"),
+    heroExplodeStack: document.getElementById("heroExplodeStack"),
+    layerToggleBtn: document.getElementById("layerToggleBtn"),
+    layerToggleIcon: document.getElementById("layerToggleIcon"),
+    layerToggleLabel: document.getElementById("layerToggleLabel"),
+    layerScrubRange: document.getElementById("layerScrubRange"),
+    layerAddToCartBtn: document.getElementById("layerAddToCartBtn"),
     bestsellersStrip: document.getElementById("bestsellersStrip"),
     menuSearch: document.getElementById("menuSearch"),
     clearSearch: document.getElementById("clearSearch"),
@@ -329,6 +439,10 @@
     // Item Modal
     itemModalBackdrop: document.getElementById("itemModalBackdrop"),
     closeItemModal: document.getElementById("closeItemModal"),
+    modalHeroStage: document.getElementById("modalHeroStage"),
+    modalExplodeStack: document.getElementById("modalExplodeStack"),
+    modalExplodeToggle: document.getElementById("modalExplodeToggle"),
+    modalExplodeToggleText: document.getElementById("modalExplodeToggleText"),
     modalItemImg: document.getElementById("modalItemImg"),
     modalItemBadges: document.getElementById("modalItemBadges"),
     modalItemTitle: document.getElementById("modalItemTitle"),
@@ -738,10 +852,27 @@
               ? `<button type="button" class="card-add-btn" data-open-item="${item.id}">+ ${t("customize")}</button>`
               : `<button type="button" class="card-add-btn" data-quick-add="${item.id}">+ ${t("addShort")}</button>`;
 
+          const canHoverExplode =
+            item.category === "signature" ||
+            item.category === "stuffed-burgers" ||
+            item.category === "fried-chicken";
+
+          const mediaImgHtml = canHoverExplode
+            ? `
+              <div class="card-explode-wrap">
+                <img src="${item.image}" alt="${itemName(item)}" loading="lazy" />
+                <img src="${item.image}" alt="" aria-hidden="true" loading="lazy" />
+                <img src="${item.image}" alt="" aria-hidden="true" loading="lazy" />
+                <img src="${item.image}" alt="" aria-hidden="true" loading="lazy" />
+              </div>
+              <span class="card-layers-hint">${t("cardLayersBadge")}</span>
+            `
+            : `<img src="${item.image}" alt="${itemName(item)}" loading="lazy" />`;
+
           return `
             <article class="item-card" data-open-item="${item.id}">
               <div class="item-media">
-                <img src="${item.image}" alt="${itemName(item)}" loading="lazy" />
+                ${mediaImgHtml}
                 <div class="item-badges">${renderBadgesHtml(item.badges)}</div>
                 ${inCartQty > 0 ? `<span class="item-in-cart-pill">${inCartQty}</span>` : ""}
               </div>
@@ -789,8 +920,211 @@
   }
 
   /* ========================================================================
+     Exploded-Layer Interactive Engine (After-style Video Animation)
+     ======================================================================== */
+  function getItemExplodeLayers(item) {
+    if (EXPLODE_PRESETS[item.id]) {
+      return EXPLODE_PRESETS[item.id].layers;
+    }
+    // Dynamically derive layers from real recipe ingredients separated by "+"
+    const partsAr = (item.descAr || "").split("+").map((s) => s.trim()).filter(Boolean);
+    const partsEn = (item.descEn || "").split("+").map((s) => s.trim()).filter(Boolean);
+    const isSandwich =
+      item.category === "stuffed-burgers" ||
+      item.category === "fried-chicken" ||
+      item.category === "signature";
+
+    if (!isSandwich || partsAr.length < 2) {
+      return null;
+    }
+
+    // Build 6–7 clean top-to-bottom ingredient labels
+    const mergedAr = ["عيش بريوش محمص"];
+    const mergedEn = ["Toasted Brioche Bun"];
+    const bodyPartsAr = partsAr.slice(0, 5);
+    const bodyPartsEn = partsEn.slice(0, 5);
+    // Prioritize crisp readable labels
+    bodyPartsAr.forEach((p, idx) => {
+      mergedAr.push(p);
+      mergedEn.push(bodyPartsEn[idx] || p);
+    });
+    mergedAr.push("قاعدة البريوش");
+    mergedEn.push("Brioche Base");
+
+    const count = mergedAr.length;
+    const step = 100 / count;
+    return mergedAr.map((ar, idx) => ({
+      top: Number((idx * step).toFixed(1)),
+      bot: Number((100 - (idx + 1) * step).toFixed(1)),
+      ar,
+      en: mergedEn[idx] || ar
+    }));
+  }
+
+  function renderExplodeStack(containerEl, imageSrc, layers, altText) {
+    if (!containerEl || !layers || !layers.length) return;
+    const mid = (layers.length - 1) / 2;
+
+    const slicesHtml = layers
+      .map((layer, idx) => {
+        const offsetY = (idx - mid).toFixed(2);
+        const side = idx % 2 === 0 ? "side-right" : "side-left";
+        const anchorY = `${((layer.top + (100 - layer.bot)) / 2).toFixed(1)}%`;
+        const label = state.lang === "ar" ? layer.ar : layer.en;
+        const zIndex = layers.length - idx;
+
+        return `
+          <div
+            class="explode-slice"
+            data-layer-idx="${idx}"
+            style="--clip-top:${layer.top}%;--clip-bot:${layer.bot}%;--offset-y:${offsetY};z-index:${zIndex};"
+          >
+            <img src="${imageSrc}" alt="${idx === 0 ? altText : ""}" draggable="false" />
+            <div class="explode-callout ${side}" style="--anchor-y:${anchorY};" data-layer-idx="${idx}">
+              <span class="callout-dot"></span>
+              <span class="callout-line"></span>
+              <span class="callout-pill">${label}</span>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    containerEl.innerHTML = slicesHtml;
+
+    // Interactive hover/focus highlight on any slice or label
+    containerEl.querySelectorAll("[data-layer-idx]").forEach((el) => {
+      const idx = el.getAttribute("data-layer-idx");
+      const activate = () => {
+        containerEl.classList.add("has-focus");
+        containerEl.querySelectorAll(".explode-slice, .explode-callout").forEach((node) => {
+          node.classList.toggle("is-active", node.getAttribute("data-layer-idx") === idx);
+        });
+      };
+      const deactivate = () => {
+        containerEl.classList.remove("has-focus");
+        containerEl.querySelectorAll(".is-active").forEach((node) => node.classList.remove("is-active"));
+      };
+      el.addEventListener("mouseenter", activate);
+      el.addEventListener("mouseleave", deactivate);
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const slice = containerEl.querySelector(`.explode-slice[data-layer-idx="${idx}"]`);
+        const already = slice && slice.classList.contains("is-active");
+        deactivate();
+        if (!already) activate();
+      });
+    });
+  }
+
+  // Hero Exploded Showcase State & Auto-Play Engine
+  let showcaseDishId = SHOWCASE_IDS[0];
+  let showcaseExplodeVal = 0;
+  let showcaseTargetVal = 1;
+  let showcaseUserPaused = false;
+  let showcaseAutoTimer = null;
+  let showcaseAnimFrame = null;
+
+  function setShowcaseExplodeImmediate(val) {
+    showcaseExplodeVal = Math.max(0, Math.min(1, val));
+    if (els.heroExplodeStack) {
+      els.heroExplodeStack.style.setProperty("--explode", showcaseExplodeVal.toFixed(3));
+    }
+    if (els.layerScrubRange) {
+      els.layerScrubRange.value = Math.round(showcaseExplodeVal * 100);
+    }
+    const isOpen = showcaseExplodeVal > 0.5;
+    if (els.layerToggleIcon) els.layerToggleIcon.textContent = isOpen ? "🍔" : "💥";
+    if (els.layerToggleLabel) {
+      els.layerToggleLabel.textContent = isOpen ? t("stackBtn") : t("explodeBtn");
+    }
+  }
+
+  function animateShowcaseTo(targetVal, durationMs = 780) {
+    cancelAnimationFrame(showcaseAnimFrame);
+    const startVal = showcaseExplodeVal;
+    const startTime = performance.now();
+    showcaseTargetVal = targetVal;
+
+    function tick(now) {
+      const p = Math.min(1, (now - startTime) / durationMs);
+      // Smooth spring-like easeOutCubic
+      const eased = 1 - Math.pow(1 - p, 3);
+      setShowcaseExplodeImmediate(startVal + (targetVal - startVal) * eased);
+      if (p < 1) {
+        showcaseAnimFrame = requestAnimationFrame(tick);
+      }
+    }
+    showcaseAnimFrame = requestAnimationFrame(tick);
+  }
+
+  function startShowcaseAutoLoop() {
+    clearInterval(showcaseAutoTimer);
+    // Start by exploding smoothly right after render
+    setTimeout(() => {
+      if (!showcaseUserPaused) animateShowcaseTo(1, 950);
+    }, 650);
+
+    showcaseAutoTimer = setInterval(() => {
+      if (showcaseUserPaused) return;
+      const next = showcaseTargetVal > 0.5 ? 0 : 1;
+      animateShowcaseTo(next, next === 1 ? 950 : 750);
+    }, 4200);
+  }
+
+  function renderLayerShowcase() {
+    if (!els.heroExplodeStack || !els.layerDishSwitcher) return;
+    const item = ITEMS.find((it) => it.id === showcaseDishId) || ITEMS[0];
+    const preset = EXPLODE_PRESETS[item.id] || EXPLODE_PRESETS["dr-dersh-mix"];
+    const layers = preset.layers;
+
+    els.layerDishSwitcher.innerHTML = SHOWCASE_IDS.map((id) => {
+      const it = ITEMS.find((x) => x.id === id);
+      if (!it) return "";
+      return `
+        <button
+          type="button"
+          class="layer-pick-btn ${id === item.id ? "active" : ""}"
+          data-showcase-id="${id}"
+        >
+          ${itemName(it)}
+        </button>
+      `;
+    }).join("");
+
+    if (els.layerTempVal) els.layerTempVal.textContent = preset.temp;
+    if (els.layerDishTitle) els.layerDishTitle.textContent = itemName(item);
+    if (els.layerDishEn) els.layerDishEn.textContent = itemAltName(item);
+    if (els.layerCountVal) els.layerCountVal.textContent = layers.length;
+    if (els.layerDishPrice) {
+      const p = getItemStartingPrice(item);
+      els.layerDishPrice.textContent = item.sizes
+        ? `${state.lang === "ar" ? "من " : "From "}${formatPrice(p)}`
+        : formatPrice(p);
+    }
+
+    renderExplodeStack(els.heroExplodeStack, item.image, layers, itemName(item));
+    setShowcaseExplodeImmediate(showcaseExplodeVal);
+  }
+
+  /* ========================================================================
      Item Customization Modal
      ======================================================================== */
+  let modalExploded = false;
+  let modalExplodeTimer = null;
+
+  function setModalExplodeState(exploded) {
+    modalExploded = exploded;
+    if (els.modalExplodeStack) {
+      els.modalExplodeStack.style.setProperty("--explode", exploded ? "1" : "0");
+    }
+    if (els.modalExplodeToggleText) {
+      els.modalExplodeToggleText.textContent = exploded
+        ? t("modalStackLabel")
+        : t("modalExplodeLabel");
+    }
+  }
+
   function openItemModal(itemId, preselectedSizeId = null) {
     const item = ITEMS.find((it) => it.id === itemId);
     if (!item) return;
@@ -800,13 +1134,31 @@
     state.modal.extras = new Set();
     state.modal.qty = 1;
 
-    els.modalItemImg.src = item.image;
-    els.modalItemImg.alt = itemName(item);
     els.modalItemBadges.innerHTML = renderBadgesHtml(item.badges);
     els.modalItemTitle.textContent = itemName(item);
     els.modalItemSubtitle.textContent = itemAltName(item);
     els.modalItemDesc.textContent = itemDesc(item);
     els.modalItemNotes.value = "";
+
+    // Build Exploded-Layer Sandwich Anatomy inside Modal Hero
+    clearTimeout(modalExplodeTimer);
+    const layers = getItemExplodeLayers(item);
+    if (layers && els.modalExplodeStack && els.modalHeroStage) {
+      els.modalHeroStage.classList.add("modal-hero-explode");
+      renderExplodeStack(els.modalExplodeStack, item.image, layers, itemName(item));
+      if (els.modalExplodeToggle) els.modalExplodeToggle.classList.remove("hidden");
+      setModalExplodeState(false);
+      // Auto-explode smoothly right as the modal opens!
+      modalExplodeTimer = setTimeout(() => {
+        setModalExplodeState(true);
+      }, 260);
+    } else if (els.modalExplodeStack && els.modalHeroStage) {
+      els.modalHeroStage.classList.remove("modal-hero-explode");
+      els.modalExplodeStack.innerHTML = `<img id="modalItemImg" src="${item.image}" alt="${itemName(item)}" />`;
+      els.modalItemImg = document.getElementById("modalItemImg");
+      if (els.modalExplodeToggle) els.modalExplodeToggle.classList.add("hidden");
+      setModalExplodeState(false);
+    }
 
     // Sizes
     if (item.sizes) {
@@ -1439,6 +1791,52 @@
       });
     }
 
+    // Cinematic Exploded Layer Showcase controls
+    if (els.layerDishSwitcher) {
+      els.layerDishSwitcher.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-showcase-id]");
+        if (!btn) return;
+        showcaseDishId = btn.dataset.showcaseId;
+        renderLayerShowcase();
+        setShowcaseExplodeImmediate(0);
+        setTimeout(() => animateShowcaseTo(1, 880), 90);
+      });
+    }
+
+    if (els.layerToggleBtn) {
+      els.layerToggleBtn.addEventListener("click", () => {
+        showcaseUserPaused = true;
+        animateShowcaseTo(showcaseExplodeVal > 0.5 ? 0 : 1, 750);
+      });
+    }
+
+    if (els.layerScrubRange) {
+      els.layerScrubRange.addEventListener("input", (e) => {
+        showcaseUserPaused = true;
+        cancelAnimationFrame(showcaseAnimFrame);
+        setShowcaseExplodeImmediate(Number(e.target.value) / 100);
+      });
+    }
+
+    if (els.layerAddToCartBtn) {
+      els.layerAddToCartBtn.addEventListener("click", () => {
+        if (!requireStoreOpen()) return;
+        const item = ITEMS.find((it) => it.id === showcaseDishId);
+        if (!item) return;
+        if (item.sizes) {
+          openItemModal(item.id);
+        } else {
+          addToCart({ itemId: item.id, qty: 1, originEl: els.layerAddToCartBtn });
+        }
+      });
+    }
+
+    if (els.modalExplodeToggle) {
+      els.modalExplodeToggle.addEventListener("click", () => {
+        setModalExplodeState(!modalExploded);
+      });
+    }
+
     // Best Sellers strip delegation
     els.bestsellersStrip.addEventListener("click", (e) => {
       const quickOpen = e.target.closest("[data-quick-open]");
@@ -1796,6 +2194,9 @@
     if (els.spotlightAddBtn) {
       els.spotlightAddBtn.disabled = !isOpen;
     }
+    if (els.layerAddToCartBtn) {
+      els.layerAddToCartBtn.disabled = !isOpen;
+    }
 
     if (prevOpen !== isOpen && els.menuContainer && els.menuContainer.children.length > 0) {
       renderMenu();
@@ -1806,6 +2207,7 @@
     updateLiveOpenStatus();
     renderHeroSlide(currentHeroSlide);
     renderFoodMarquee();
+    renderLayerShowcase();
     renderBestSellers();
     renderMenu();
     renderCart();
@@ -1818,5 +2220,6 @@
   bindEvents();
   applyLanguage();
   startHeroSlider();
+  startShowcaseAutoLoop();
   setInterval(updateLiveOpenStatus, 30000);
 })();

@@ -215,6 +215,78 @@
       </div>
     </section>
 
+    <!-- Cinematic Exploded-View Layer Showcase (After-style animation) -->
+    <section class="layer-showcase-section" id="layerShowcase" aria-label="Exploded sandwich ingredients showcase">
+      <div class="container">
+        <div class="layer-stage-card" id="layerStageCard">
+          <!-- Subtle ambient ember glow & corner reticles -->
+          <div class="layer-ember-glow" aria-hidden="true"></div>
+          <div class="layer-sparks" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="hud-corner hud-tl" aria-hidden="true"></span>
+          <span class="hud-corner hud-tr" aria-hidden="true"></span>
+          <span class="hud-corner hud-bl" aria-hidden="true"></span>
+          <span class="hud-corner hud-br" aria-hidden="true"></span>
+
+          <!-- Top HUD Bar -->
+          <div class="layer-hud-top">
+            <div class="layer-hud-tag">
+              <span class="hud-slash">// 02.</span>
+              <span data-i18n="layerHudTitle">كل طبقة وليها حكاية</span>
+            </div>
+            <div class="layer-switcher" id="layerDishSwitcher" role="tablist" aria-label="Choose sandwich to explode">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+
+          <!-- Main Interactive 3-Column Layout: Specs | Exploded Sandwich Stage | Controls -->
+          <div class="layer-stage-body">
+            <!-- Left/Start Telemetry Specs -->
+            <div class="layer-specs-col">
+              <div class="layer-temp-stat">
+                <strong id="layerTempVal">260°C</strong>
+                <span data-i18n="layerTempLabel">مشوي طازج على الفحم</span>
+              </div>
+              <h2 class="layer-dish-title" id="layerDishTitle">مكس دكتور درش</h2>
+              <p class="layer-dish-en" id="layerDishEn">Dr. Dersh Mix</p>
+              <div class="layer-meta-pills">
+                <span class="layer-meta-pill"><strong id="layerCountVal">8</strong> <span data-i18n="layersWord">طبقات</span></span>
+                <span class="layer-meta-pill price-pill"><strong id="layerDishPrice">185 ج.م</strong></span>
+              </div>
+              <p class="layer-hint" data-i18n="layerInteractHint">حرّك الشريط أو اضغط على أي طبقة لرؤية المكون بالتفصيل ✨</p>
+            </div>
+
+            <!-- Center Exploded-View Stage with Leader Lines & Labels -->
+            <div class="explode-arena" id="heroExplodeArena">
+              <div class="explode-stack" id="heroExplodeStack">
+                <!-- Real clipped cutout slices + alternating leader callouts rendered by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Scrub Slider & Action Controls -->
+          <div class="layer-hud-bottom">
+            <button type="button" class="btn btn-outline btn-sm layer-toggle-btn" id="layerToggleBtn">
+              <span id="layerToggleIcon">💥</span>
+              <span id="layerToggleLabel" data-i18n="explodeBtn">فكّك الساندوتش</span>
+            </button>
+
+            <div class="layer-scrub-wrap">
+              <span class="scrub-end" data-i18n="scrubStacked">مُجمّع</span>
+              <input type="range" id="layerScrubRange" min="0" max="100" value="0" aria-label="Explode layers slider" />
+              <span class="scrub-end" data-i18n="scrubExploded">مُفكّك</span>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-sm" id="layerAddToCartBtn">
+              <span>+</span>
+              <span data-i18n="addToCart">أضف للسلة</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Best Sellers Horizontal Strip -->
     <section class="bestsellers-section">
       <div class="container">
@@ -370,8 +442,14 @@
   <div class="modal-backdrop hidden" id="itemModalBackdrop" aria-hidden="true">
     <div class="item-modal" role="dialog" aria-modal="true" aria-labelledby="modalItemTitle">
       <button type="button" class="modal-close" id="closeItemModal" aria-label="Close">✕</button>
-      <div class="modal-hero">
-        <img id="modalItemImg" src="" alt="" />
+      <div class="modal-hero modal-hero-explode" id="modalHeroStage">
+        <div class="modal-explode-bg" aria-hidden="true"></div>
+        <div class="modal-explode-stack" id="modalExplodeStack">
+          <img id="modalItemImg" src="" alt="" />
+        </div>
+        <button type="button" class="modal-explode-toggle hidden" id="modalExplodeToggle">
+          <span id="modalExplodeToggleText">💥 فكّك المكونات</span>
+        </button>
         <div class="modal-hero-fade"></div>
         <div class="modal-badges" id="modalItemBadges"></div>
       </div>
