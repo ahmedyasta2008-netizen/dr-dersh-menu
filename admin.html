@@ -783,6 +783,11 @@
 
       function syncNotifButton() {
         if (!els.notifToggleBtn) return;
+        if (window.AndroidPosBridge && typeof window.AndroidPosBridge.notifyNewOrder === "function") {
+          els.notifToggleBtn.textContent = "📢 تجربة صوت وإشعار الطلب";
+          els.notifToggleBtn.classList.add("btn-green");
+          return;
+        }
         if (!("Notification" in window)) {
           els.notifToggleBtn.classList.add("hidden");
           return;
@@ -800,6 +805,17 @@
 
       if (els.notifToggleBtn) {
         els.notifToggleBtn.addEventListener("click", async () => {
+          if (window.AndroidPosBridge && typeof window.AndroidPosBridge.notifyNewOrder === "function") {
+            if (typeof window.AndroidPosBridge.requestNotifPermission === "function") {
+              window.AndroidPosBridge.requestNotifPermission();
+            }
+            window.AndroidPosBridge.notifyNewOrder(
+              "🍔 إشعار تجريبي — كاشير دكتور درش",
+              "صوت وإشعارات الطلبات الجديدة شغالة بنجاح!"
+            );
+            playChime();
+            return;
+          }
           if (!("Notification" in window)) return;
           const perm = await Notification.requestPermission();
           syncNotifButton();
@@ -813,10 +829,22 @@
       }
 
       function notifyNewOrder(order) {
+        const title = `🍔 طلب جديد #${order.id} — ${order.total} ج.م`;
+        const body = `${order.customer.name} (${order.mode === "delivery" ? "توصيل" : "استلام من الفرع"}) • ${order.customer.phone}`;
+
+        // 1. Native Android APK Notification + Ringtone + Vibration
+        if (window.AndroidPosBridge && typeof window.AndroidPosBridge.notifyNewOrder === "function") {
+          try {
+            window.AndroidPosBridge.notifyNewOrder(title, body);
+            return;
+          } catch {}
+        }
+
+        // 2. Web / Desktop PWA Notification
         if (!("Notification" in window) || Notification.permission !== "granted") return;
         try {
-          new Notification(`🍔 طلب جديد #${order.id} — ${order.total} ج.م`, {
-            body: `${order.customer.name} (${order.mode === "delivery" ? "توصيل" : "استلام من الفرع"}) — ${order.customer.phone}`,
+          new Notification(title, {
+            body,
             icon: "assets/pos-icon-192.png",
             badge: "assets/pos-icon-192.png",
             tag: order.id
