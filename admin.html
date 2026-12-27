@@ -324,6 +324,7 @@
         </div>
         <div class="top-actions">
           <button type="button" class="btn btn-green" id="installAppBtn">📲 تثبيت التطبيق</button>
+          <button type="button" class="btn btn-outline hidden" id="batteryBgBtn">🔋 تشغيل دائم بالخلفية</button>
           <button type="button" class="btn btn-outline" id="notifToggleBtn">📢 تفعيل إشعارات الجهاز</button>
           <button type="button" class="btn btn-outline" id="soundToggleBtn">🔔 الصوت: شغال</button>
           <button type="button" class="btn btn-outline" id="changePinBtn">🔑 تغيير الرمز</button>
@@ -395,6 +396,7 @@
         posApp: document.getElementById("posApp"),
         syncStatusPill: document.getElementById("syncStatusPill"),
         installAppBtn: document.getElementById("installAppBtn"),
+        batteryBgBtn: document.getElementById("batteryBgBtn"),
         lockInstallBtn: document.getElementById("lockInstallBtn"),
         notifToggleBtn: document.getElementById("notifToggleBtn"),
         soundToggleBtn: document.getElementById("soundToggleBtn"),
@@ -508,6 +510,11 @@
             playChime();
             brandNewOrders.forEach((o) => notifyNewOrder(o));
           }
+        }
+        if (window.AndroidPosBridge && typeof window.AndroidPosBridge.markOrderSeen === "function") {
+          fetched.forEach((o) => {
+            try { window.AndroidPosBridge.markOrderSeen(o.id); } catch {}
+          });
         }
         knownIds = new Set(fetched.map((o) => o.id));
         orders = fetched;
@@ -687,6 +694,9 @@
         }
 
         sessionStorage.setItem("drdersh_pos_pin", activePin);
+        if (window.AndroidPosBridge && typeof window.AndroidPosBridge.startBackgroundMonitor === "function") {
+          try { window.AndroidPosBridge.startBackgroundMonitor(activePin); } catch {}
+        }
         els.pinErr.classList.add("hidden");
         els.lockScreen.classList.add("hidden");
         els.posApp.classList.remove("hidden");
@@ -721,6 +731,9 @@
           await sbRpc("pos_change_pin", { p_old_pin: activePin, p_new_pin: newPin.trim() });
           activePin = newPin.trim();
           sessionStorage.setItem("drdersh_pos_pin", activePin);
+          if (window.AndroidPosBridge && typeof window.AndroidPosBridge.startBackgroundMonitor === "function") {
+            try { window.AndroidPosBridge.startBackgroundMonitor(activePin); } catch {}
+          }
           alert("✅ تم تغيير رمز دخول الكاشير بنجاح!");
         } catch {
           alert("❌ تعذر تغيير الرمز. تأكد من الاتصال بالإنترنت.");
@@ -828,11 +841,38 @@
         });
       }
 
+      function syncBatteryBgButton() {
+        if (!els.batteryBgBtn) return;
+        if (window.AndroidPosBridge && typeof window.AndroidPosBridge.isBatteryIgnored === "function") {
+          try {
+            const ignored = window.AndroidPosBridge.isBatteryIgnored();
+            els.batteryBgBtn.classList.toggle("hidden", Boolean(ignored));
+          } catch {
+            els.batteryBgBtn.classList.add("hidden");
+          }
+        }
+      }
+      syncBatteryBgButton();
+      if (els.batteryBgBtn) {
+        els.batteryBgBtn.addEventListener("click", () => {
+          if (window.AndroidPosBridge && typeof window.AndroidPosBridge.requestIgnoreBatteryOptimization === "function") {
+            window.AndroidPosBridge.requestIgnoreBatteryOptimization();
+            setTimeout(syncBatteryBgButton, 2500);
+          }
+        });
+      }
+
       function notifyNewOrder(order) {
         const title = `🍔 طلب جديد #${order.id} — ${order.total} ج.م`;
         const body = `${order.customer.name} (${order.mode === "delivery" ? "توصيل" : "استلام من الفرع"}) • ${order.customer.phone}`;
 
-        // 1. Native Android APK Notification + Ringtone + Vibration
+        // 1. Native Android APK Notification + Ringtone + Vibration (deduplicated by order.id)
+        if (window.AndroidPosBridge && typeof window.AndroidPosBridge.notifyOrderWithCode === "function") {
+          try {
+            window.AndroidPosBridge.notifyOrderWithCode(order.id, title, body);
+            return;
+          } catch {}
+        }
         if (window.AndroidPosBridge && typeof window.AndroidPosBridge.notifyNewOrder === "function") {
           try {
             window.AndroidPosBridge.notifyNewOrder(title, body);

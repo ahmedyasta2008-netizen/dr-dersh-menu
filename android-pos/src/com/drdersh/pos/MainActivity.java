@@ -3,25 +3,19 @@ package com.drdersh.pos;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.media.AudioAttributes;
-import android.media.Ringtone;
-import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
+import android.os.PowerManager;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
+import android.provider.Settings;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -34,15 +28,16 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class MainActivity extends Activity {
 
     private static final String POS_URL =
             "https://ahmedyasta2008-netizen.github.io/dr-dersh-menu/admin.html";
-    private static final String CHANNEL_ID = "dr_dersh_new_orders_v1";
     private static final int REQ_POST_NOTIF = 1001;
 
     private WebView webView;
-    private int notifCounter = 100;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -57,8 +52,10 @@ public class MainActivity extends Activity {
             window.setNavigationBarColor(Color.parseColor("#0B0B0E"));
         }
 
-        createOrderNotificationChannel();
+        OrderMonitorService.ensureChannels(this);
         requestNotificationPermissionIfNeeded();
+        // Auto-start background service immediately if staff PIN was previously saved
+        OrderMonitorService.startMonitor(this);
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#0B0B0E"));
@@ -124,32 +121,6 @@ public class MainActivity extends Activity {
         webView.loadUrl(POS_URL);
     }
 
-    private void createOrderNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null) return;
-
-            Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-            AudioAttributes audioAttrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build();
-
-            NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID,
-                    "طلبات دكتور درش الجديدة",
-                    NotificationManager.IMPORTANCE_HIGH
-            );
-            channel.setDescription("تنبيه فوري بصوت عالي عند وصول طلب جديد للمطعم");
-            channel.enableLights(true);
-            channel.setLightColor(Color.parseColor("#F7941D"));
-            channel.enableVibration(true);
-            channel.setVibrationPattern(new long[]{0, 350, 150, 350});
-            channel.setSound(soundUri, audioAttrs);
-            nm.createNotificationChannel(channel);
-        }
-    }
-
     private void requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= 33) {
             if (checkSelfPermission("android.permission.POST_NOTIFICATIONS")
@@ -159,60 +130,27 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void showNativeOrderNotification(String title, String body) {
-        try {
-            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null) return;
-
-            Intent openIntent = new Intent(this, MainActivity.class);
-            openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                piFlags |= PendingIntent.FLAG_IMMUTABLE;
-            }
-            PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, openIntent, piFlags);
-
-            Notification.Builder builder;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                builder = new Notification.Builder(this, CHANNEL_ID);
-            } else {
-                builder = new Notification.Builder(this);
-                builder.setDefaults(Notification.DEFAULT_ALL);
-                builder.setPriority(Notification.PRIORITY_HIGH);
-            }
-
-            builder.setSmallIcon(R.mipmap.ic_launcher)
-                    .setContentTitle(title)
-                    .setContentText(body)
-                    .setStyle(new Notification.BigTextStyle().bigText(body))
-                    .setAutoCancel(true)
-                    .setContentIntent(pendingIntent);
-
-            nm.notify(++notifCounter, builder.build());
-            playNativeAlertSoundAndVibrate();
-        } catch (Exception ignored) {
+    private boolean isBatteryOptimizationIgnored() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
         }
+        return true;
     }
 
-    private void playNativeAlertSoundAndVibrate() {
-        try {
-            Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-            if (soundUri != null) {
-                Ringtone ringtone = RingtoneManager.getRingtone(getApplicationContext(), soundUri);
-                if (ringtone != null) ringtone.play();
-            }
-        } catch (Exception ignored) {
-        }
-        try {
-            Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-            if (vib != null && vib.hasVibrator()) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 300, 150, 300}, -1));
-                } else {
-                    vib.vibrate(new long[]{0, 300, 150, 300}, -1);
+    @SuppressLint("BatteryLife")
+    private void promptIgnoreBatteryOptimization() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !isBatteryOptimizationIgnored()) {
+            try {
+                Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            } catch (Exception e) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                } catch (Exception ignored) {
                 }
             }
-        } catch (Exception ignored) {
         }
     }
 
@@ -234,13 +172,66 @@ public class MainActivity extends Activity {
 
     public class AndroidBridge {
         @JavascriptInterface
+        public void startBackgroundMonitor(final String pin) {
+            if (pin == null || pin.trim().isEmpty()) return;
+            SharedPreferences prefs = getSharedPreferences(OrderMonitorService.PREFS_NAME, Context.MODE_PRIVATE);
+            prefs.edit().putString(OrderMonitorService.KEY_PIN, pin.trim()).apply();
+            runOnUiThread(() -> OrderMonitorService.startMonitor(getApplicationContext()));
+        }
+
+        @JavascriptInterface
+        public void stopBackgroundMonitor() {
+            SharedPreferences prefs = getSharedPreferences(OrderMonitorService.PREFS_NAME, Context.MODE_PRIVATE);
+            prefs.edit().remove(OrderMonitorService.KEY_PIN).apply();
+            runOnUiThread(() -> OrderMonitorService.stopMonitor(getApplicationContext()));
+        }
+
+        @JavascriptInterface
+        public void markOrderSeen(final String orderCode) {
+            if (orderCode == null || orderCode.trim().isEmpty()) return;
+            SharedPreferences prefs = getSharedPreferences(OrderMonitorService.PREFS_NAME, Context.MODE_PRIVATE);
+            Set<String> existing = prefs.getStringSet(OrderMonitorService.KEY_SEEN_IDS, null);
+            Set<String> updated = existing != null ? new HashSet<>(existing) : new HashSet<>();
+            updated.add(orderCode.trim());
+            prefs.edit()
+                    .putBoolean(OrderMonitorService.KEY_INITIALIZED, true)
+                    .putStringSet(OrderMonitorService.KEY_SEEN_IDS, updated)
+                    .apply();
+        }
+
+        @JavascriptInterface
+        public boolean isBatteryIgnored() {
+            return isBatteryOptimizationIgnored();
+        }
+
+        @JavascriptInterface
+        public void requestIgnoreBatteryOptimization() {
+            runOnUiThread(MainActivity.this::promptIgnoreBatteryOptimization);
+        }
+
+        @JavascriptInterface
         public void notifyNewOrder(final String title, final String body) {
-            runOnUiThread(() -> showNativeOrderNotification(title, body));
+            runOnUiThread(() -> OrderMonitorService.postOrderAlert(
+                    getApplicationContext(),
+                    String.valueOf(System.currentTimeMillis()),
+                    title,
+                    body
+            ));
+        }
+
+        @JavascriptInterface
+        public void notifyOrderWithCode(final String orderCode, final String title, final String body) {
+            runOnUiThread(() -> OrderMonitorService.postOrderAlert(
+                    getApplicationContext(),
+                    orderCode != null && !orderCode.isEmpty() ? orderCode : String.valueOf(System.currentTimeMillis()),
+                    title,
+                    body
+            ));
         }
 
         @JavascriptInterface
         public void playOrderSound() {
-            runOnUiThread(MainActivity.this::playNativeAlertSoundAndVibrate);
+            runOnUiThread(() -> OrderMonitorService.playSoundAndVibrate(getApplicationContext()));
         }
 
         @JavascriptInterface

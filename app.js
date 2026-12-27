@@ -10,6 +10,12 @@
     ar: {
       openNow: "مفتوح الآن • حتى 3:00 فجراً",
       closedNow: "مغلق الآن • يفتح 1 ظهراً (الجمعة 3 عصراً)",
+      hoursShort: "السبت – الخميس: 1 ظهراً – 3 فجراً | الجمعة: 3 عصراً – 3 فجراً",
+      statHoursTitle: "مواعيد العمل",
+      statHoursSub: "السبت–الخميس: 1ظ–3ف • الجمعة: 3ع–3ف",
+      closedBannerTitle: "المطعم مغلق حالياً — الطلب أونلاين متوقف حتى موعد الفتح",
+      closedToast: (nextTxt) => `🔒 المطعم مغلق حالياً — ${nextTxt}`,
+      closedShort: "مغلق الآن",
       addressShort: INFO.addressAr,
       brandName: "درش",
       delivery: "توصيل للمنزل",
@@ -116,6 +122,12 @@
     en: {
       openNow: "Open Now • Until 3:00 AM",
       closedNow: "Currently Closed • Opens 1 PM (Fri 3 PM)",
+      hoursShort: "Sat – Thu: 1:00 PM – 3:00 AM | Fri: 3:00 PM – 3:00 AM",
+      statHoursTitle: "Opening Hours",
+      statHoursSub: "Sat–Thu: 1PM–3AM • Fri: 3PM–3AM",
+      closedBannerTitle: "Restaurant is currently closed — Online ordering resumes at opening time",
+      closedToast: (nextTxt) => `🔒 Currently closed — ${nextTxt}`,
+      closedShort: "Closed",
       addressShort: INFO.addressEn,
       brandName: "Dersh",
       delivery: "Delivery",
@@ -265,6 +277,9 @@
     filter: "all",
     search: "",
     activeCategory: CATEGORIES[0].id,
+    isOpen: true,
+    nextOpenAr: "",
+    nextOpenEn: "",
     cart: loadCart(),
     modal: {
       item: null,
@@ -279,6 +294,12 @@
     html: document.documentElement,
     liveStatusDot: document.getElementById("liveStatusDot"),
     liveStatusText: document.getElementById("liveStatusText"),
+    closedNoticeBanner: document.getElementById("closedNoticeBanner"),
+    closedBannerTitle: document.getElementById("closedBannerTitle"),
+    closedBannerSub: document.getElementById("closedBannerSub"),
+    drawerClosedNotice: document.getElementById("drawerClosedNotice"),
+    drawerClosedTitle: document.getElementById("drawerClosedTitle"),
+    drawerClosedDesc: document.getElementById("drawerClosedDesc"),
     langToggle: document.getElementById("langToggle"),
     langLabel: document.getElementById("langLabel"),
     themeToggle: document.getElementById("themeToggle"),
@@ -711,9 +732,11 @@
             `
             : `<span class="single-price-tag">${formatPrice(item.price)}</span>`;
 
-          const addBtnHtml = item.sizes
-            ? `<button type="button" class="card-add-btn" data-open-item="${item.id}">+ ${t("customize")}</button>`
-            : `<button type="button" class="card-add-btn" data-quick-add="${item.id}">+ ${t("addShort")}</button>`;
+          const addBtnHtml = !state.isOpen
+            ? `<button type="button" class="card-add-btn" data-quick-closed="1">🔒 ${t("closedShort")}</button>`
+            : item.sizes
+              ? `<button type="button" class="card-add-btn" data-open-item="${item.id}">+ ${t("customize")}</button>`
+              : `<button type="button" class="card-add-btn" data-quick-add="${item.id}">+ ${t("addShort")}</button>`;
 
           return `
             <article class="item-card" data-open-item="${item.id}">
@@ -868,7 +891,18 @@
   /* ========================================================================
      Cart Logic & Rendering
      ======================================================================== */
+  function requireStoreOpen() {
+    updateLiveOpenStatus();
+    if (!state.isOpen) {
+      const nextTxt = state.lang === "ar" ? state.nextOpenAr : state.nextOpenEn;
+      showToast(t("closedToast")(nextTxt));
+      return false;
+    }
+    return true;
+  }
+
   function addToCart({ itemId, sizeId = null, extraIds = [], notes = "", qty = 1, originEl = null }) {
+    if (!requireStoreOpen()) return;
     const item = ITEMS.find((it) => it.id === itemId);
     if (!item) return;
 
@@ -1389,6 +1423,7 @@
     // Spotlight Dr. Dersh Mix quick-add / open
     els.spotlightAddBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (!requireStoreOpen()) return;
       addToCart({ itemId: "dr-dersh-mix", qty: 1, originEl: els.spotlightAddBtn });
     });
 
@@ -1463,6 +1498,13 @@
 
     // Menu cards delegation
     els.menuContainer.addEventListener("click", (e) => {
+      const closedBtn = e.target.closest("[data-quick-closed]");
+      if (closedBtn) {
+        e.stopPropagation();
+        requireStoreOpen();
+        return;
+      }
+
       const sizeBtn = e.target.closest("[data-quick-size-item]");
       if (sizeBtn) {
         e.stopPropagation();
@@ -1523,6 +1565,7 @@
 
     els.modalAddToCartBtn.addEventListener("click", () => {
       if (!state.modal.item) return;
+      if (!requireStoreOpen()) return;
       addToCart({
         itemId: state.modal.item.id,
         sizeId: state.modal.sizeId,
@@ -1592,6 +1635,7 @@
 
     // Checkout: Instant In-Page Order (sends silently to restaurant system without leaving site!)
     els.instantOrderBtn.addEventListener("click", async () => {
+      if (!requireStoreOpen()) return;
       const customer = validateCheckoutForm();
       if (!customer) return;
 
@@ -1615,6 +1659,7 @@
 
     // Checkout: Optional direct WhatsApp app fallback
     els.whatsappCheckoutBtn.addEventListener("click", () => {
+      if (!requireStoreOpen()) return;
       const customer = validateCheckoutForm();
       if (!customer) return;
       const order = buildOrderReceipt(customer);
@@ -1671,7 +1716,6 @@
   }
 
   function updateLiveOpenStatus() {
-    if (!els.liveStatusText || !els.liveStatusDot) return;
     // Use Egypt local time (Africa/Cairo) for accurate branch opening status
     let day = new Date().getDay();
     let hour = new Date().getHours();
@@ -1696,10 +1740,66 @@
     // Sat–Thu: 13:00 -> 03:00 | Friday (day===5): 15:00 -> 03:00
     const openHourToday = day === 5 ? 15 : 13;
     const isOpen = hour >= openHourToday || hour < 3;
+    const prevOpen = state.isOpen;
+    state.isOpen = isOpen;
 
-    els.liveStatusText.textContent = isOpen ? t("openNow") : t("closedNow");
-    els.liveStatusDot.style.background = isOpen ? "var(--success)" : "var(--brand)";
-    els.liveStatusDot.style.animation = isOpen ? "" : "none";
+    state.nextOpenAr =
+      day === 5
+        ? "نفتح اليوم الجمعة الساعة 3:00 عصراً"
+        : "نفتح اليوم الساعة 1:00 ظهراً";
+    state.nextOpenEn =
+      day === 5
+        ? "Opens today (Friday) at 3:00 PM"
+        : "Opens today at 1:00 PM";
+
+    document.body.classList.toggle("store-closed", !isOpen);
+
+    if (els.liveStatusText && els.liveStatusDot) {
+      els.liveStatusText.textContent = isOpen
+        ? t("openNow")
+        : `${t("closedShort")} • ${state.lang === "ar" ? state.nextOpenAr : state.nextOpenEn}`;
+      els.liveStatusDot.style.background = isOpen ? "var(--success)" : "var(--danger)";
+      els.liveStatusDot.style.animation = isOpen ? "" : "none";
+    }
+
+    if (els.closedNoticeBanner) {
+      els.closedNoticeBanner.classList.toggle("hidden", isOpen);
+      if (els.closedBannerTitle) {
+        els.closedBannerTitle.textContent = t("closedBannerTitle");
+      }
+      if (els.closedBannerSub) {
+        const nextTxt = state.lang === "ar" ? state.nextOpenAr : state.nextOpenEn;
+        els.closedBannerSub.textContent = `${nextTxt} • ${t("hoursShort")}`;
+      }
+    }
+
+    if (els.drawerClosedNotice) {
+      els.drawerClosedNotice.classList.toggle("hidden", isOpen);
+      if (els.drawerClosedTitle) {
+        els.drawerClosedTitle.textContent = `🔒 ${t("closedBannerTitle")}`;
+      }
+      if (els.drawerClosedDesc) {
+        const nextTxt = state.lang === "ar" ? state.nextOpenAr : state.nextOpenEn;
+        els.drawerClosedDesc.textContent = `${nextTxt} • ${t("hoursShort")}`;
+      }
+    }
+
+    if (els.instantOrderBtn) {
+      els.instantOrderBtn.disabled = !isOpen;
+    }
+    if (els.whatsappCheckoutBtn) {
+      els.whatsappCheckoutBtn.disabled = !isOpen;
+    }
+    if (els.modalAddToCartBtn) {
+      els.modalAddToCartBtn.disabled = !isOpen;
+    }
+    if (els.spotlightAddBtn) {
+      els.spotlightAddBtn.disabled = !isOpen;
+    }
+
+    if (prevOpen !== isOpen && els.menuContainer && els.menuContainer.children.length > 0) {
+      renderMenu();
+    }
   }
 
   function renderAll() {
@@ -1718,4 +1818,5 @@
   bindEvents();
   applyLanguage();
   startHeroSlider();
+  setInterval(updateLiveOpenStatus, 30000);
 })();

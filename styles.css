@@ -2487,6 +2487,124 @@ html[dir="ltr"] .cart-drawer {
   }
 }
 
+/* ==========================================================================
+   Opening Hours Closed Banner & Locked Ordering States
+   ========================================================================== */
+.ribbon-hours {
+  color: #ffd166;
+  font-size: 0.82rem;
+}
+
+.closed-banner {
+  background: linear-gradient(90deg, #3b0d0d 0%, #5c1414 50%, #3b0d0d 100%);
+  border-bottom: 2px solid rgba(239, 68, 68, 0.55);
+  color: #fee2e2;
+  padding-block: 12px;
+  position: relative;
+  z-index: 60;
+}
+
+.closed-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.closed-banner-icon {
+  font-size: 1.55rem;
+  flex-shrink: 0;
+}
+
+.closed-banner-text {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.closed-banner-text strong {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.closed-banner-text span {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fecaca;
+}
+
+.closed-banner-badge {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.86rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.drawer-closed-notice {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1.5px solid rgba(239, 68, 68, 0.45);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  color: var(--text);
+}
+
+.drawer-closed-notice strong {
+  display: block;
+  color: #f87171;
+  font-size: 0.94rem;
+  font-weight: 900;
+  margin-bottom: 3px;
+}
+
+[data-theme="light"] .drawer-closed-notice strong {
+  color: #b91c1c;
+}
+
+.drawer-closed-notice p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.stat-chip-hours {
+  border-color: rgba(247, 148, 29, 0.35);
+}
+
+body.store-closed .card-add-btn,
+body.store-closed #spotlightAddBtn,
+body.store-closed .mini-add,
+body.store-closed #modalAddToCartBtn,
+body.store-closed #instantOrderBtn,
+body.store-closed #whatsappCheckoutBtn {
+  background: #353540 !important;
+  color: #a8a8ba !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
+
+body.store-closed .size-pill-btn {
+  opacity: 0.72;
+}
+
+body.store-closed .card-add-btn:hover,
+body.store-closed #spotlightAddBtn:hover,
+body.store-closed #instantOrderBtn:hover,
+body.store-closed #whatsappCheckoutBtn:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
 /* Toast Notification */
 .toast {
   position: fixed;

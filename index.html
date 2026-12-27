@@ -17,11 +17,11 @@
     <div class="container ribbon-inner">
       <div class="ribbon-item">
         <span class="live-dot" id="liveStatusDot"></span>
-        <span id="liveStatusText" data-i18n="openNow">مفتوح الآن • يقبل الطلبات أونلاين</span>
+        <span id="liveStatusText" data-i18n="openNow">مفتوح الآن • حتى 3:00 فجراً</span>
       </div>
-      <div class="ribbon-item hide-mobile">
-        <span>📍</span>
-        <span data-i18n="addressShort">ش متفرع من شارع الخليج بجوار معرض هارلي — طهطا، سوهاج</span>
+      <div class="ribbon-item ribbon-hours hide-mobile">
+        <span>🕒</span>
+        <span data-i18n="hoursShort">السبت – الخميس: 1 ظهراً – 3 فجراً | الجمعة: 3 عصراً – 3 فجراً</span>
       </div>
       <a href="tel:01043018859" class="ribbon-phone">
         <span>📞</span>
@@ -78,6 +78,18 @@
   </header>
 
   <main id="top">
+    <!-- Closed Hours Blocking Notice Banner (auto-shown outside working hours) -->
+    <div class="closed-banner hidden" id="closedNoticeBanner" role="alert">
+      <div class="container closed-banner-inner">
+        <div class="closed-banner-icon">🔒</div>
+        <div class="closed-banner-text">
+          <strong id="closedBannerTitle">المطعم مغلق حالياً — الطلب أونلاين متوقف حتى موعد الفتح</strong>
+          <span id="closedBannerSub">السبت – الخميس: 1:00 ظهراً – 3:00 فجراً | الجمعة: 3:00 عصراً – 3:00 فجراً</span>
+        </div>
+        <a href="tel:01043018859" class="closed-banner-badge" dir="ltr">📞 01043018859</a>
+      </div>
+    </div>
+
     <!-- Hero Showcase Section (TamTam-style dynamic rotating showcase) -->
     <section class="hero-section">
       <div class="hero-bg">
@@ -154,6 +166,13 @@
               <div>
                 <strong data-i18n="statBranchTitle">طهطا • شارع الخليج</strong>
                 <small data-i18n="statBranchSub">بجوار معرض هارلي</small>
+              </div>
+            </div>
+            <div class="stat-chip stat-chip-hours">
+              <span class="stat-icon">🕒</span>
+              <div>
+                <strong data-i18n="statHoursTitle">مواعيد العمل</strong>
+                <small data-i18n="statHoursSub">السبت–الخميس: 1ظ–3ف • الجمعة: 3ع–3ف</small>
               </div>
             </div>
           </div>
@@ -437,6 +456,12 @@
       </div>
 
       <div class="drawer-scroll">
+        <!-- Closed Notice Inside Cart Drawer -->
+        <div class="drawer-closed-notice hidden" id="drawerClosedNotice" role="alert">
+          <strong id="drawerClosedTitle">🔒 المطعم مغلق حالياً</strong>
+          <p id="drawerClosedDesc">السبت – الخميس: 1:00 ظهراً – 3:00 فجراً | الجمعة: 3:00 عصراً – 3:00 فجراً</p>
+        </div>
+
         <!-- Empty Cart State -->
         <div class="cart-empty" id="cartEmptyState">
           <div class="empty-illustration">🍔</div>

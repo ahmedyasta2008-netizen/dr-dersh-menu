@@ -43,7 +43,7 @@ jobs:
           javac -source 11 -target 11 \
             -classpath "$ANDROID_JAR" \
             -d build_apk/classes \
-            android-pos/src/com/drdersh/pos/MainActivity.java \
+            $(find android-pos/src -name '*.java') \
             build_apk/gen/com/drdersh/pos/R.java
 
           "$BUILD_TOOLS/d8" \
