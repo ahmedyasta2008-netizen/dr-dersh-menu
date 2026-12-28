@@ -306,7 +306,14 @@
       <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••" autofocus required />
       <p class="lock-err hidden" id="pinErr">الرمز غير صحيح! حاول مرة أخرى.</p>
       <button type="submit" class="btn btn-brand btn-block" id="pinSubmitBtn">دخول لوحة الطلبات 🔓</button>
-      <button type="button" class="btn btn-outline btn-block" id="lockInstallBtn" style="margin-top:10px;">📲 تثبيت التطبيق على الموبايل أو الكمبيوتر</button>
+      <a
+        href="https://github.com/ahmedyasta2008-netizen/dr-dersh-menu/releases/download/cashier-apk/Dr-Dersh-Cashier.apk"
+        class="btn btn-green btn-block"
+        id="lockApkDownloadBtn"
+        style="margin-top:10px;"
+        download="Dr-Dersh-Cashier.apk"
+      >⬇️ تحميل تطبيق الكاشير للأندرويد (APK)</a>
+      <button type="button" class="btn btn-outline btn-block" id="lockInstallBtn" style="margin-top:8px;">📲 تثبيت كـ تطبيق ويب (كمبيوتر / آيفون)</button>
       <p class="lock-hint">الرمز الافتراضي: <strong>1234</strong> — يمكنك تغييره بعد الدخول من زر "تغيير الرمز"</p>
     </form>
   </section>
@@ -323,7 +330,13 @@
           </div>
         </div>
         <div class="top-actions">
-          <button type="button" class="btn btn-green" id="installAppBtn">📲 تثبيت التطبيق</button>
+          <a
+            href="https://github.com/ahmedyasta2008-netizen/dr-dersh-menu/releases/download/cashier-apk/Dr-Dersh-Cashier.apk"
+            class="btn btn-green"
+            id="topApkDownloadBtn"
+            download="Dr-Dersh-Cashier.apk"
+          >⬇️ تحميل APK للأندرويد</a>
+          <button type="button" class="btn btn-outline" id="installAppBtn">📲 تثبيت التطبيق</button>
           <button type="button" class="btn btn-outline hidden" id="batteryBgBtn">🔋 تشغيل دائم بالخلفية</button>
           <button type="button" class="btn btn-outline" id="notifToggleBtn">📢 تفعيل إشعارات الخلفية</button>
           <button type="button" class="btn btn-outline hidden" id="testPushBtn">📨 إشعار تجريبي</button>
@@ -397,6 +410,8 @@
         posApp: document.getElementById("posApp"),
         syncStatusPill: document.getElementById("syncStatusPill"),
         installAppBtn: document.getElementById("installAppBtn"),
+        topApkDownloadBtn: document.getElementById("topApkDownloadBtn"),
+        lockApkDownloadBtn: document.getElementById("lockApkDownloadBtn"),
         batteryBgBtn: document.getElementById("batteryBgBtn"),
         lockInstallBtn: document.getElementById("lockInstallBtn"),
         notifToggleBtn: document.getElementById("notifToggleBtn"),
@@ -843,6 +858,10 @@
       ensureServiceWorker().then(() => syncNotifButton());
 
       function hideInstallButtonsIfInstalled() {
+        if (window.AndroidPosBridge) {
+          if (els.topApkDownloadBtn) els.topApkDownloadBtn.classList.add("hidden");
+          if (els.lockApkDownloadBtn) els.lockApkDownloadBtn.classList.add("hidden");
+        }
         if (isStandalone) {
           if (els.installAppBtn) els.installAppBtn.classList.add("hidden");
           if (els.lockInstallBtn) els.lockInstallBtn.classList.add("hidden");
