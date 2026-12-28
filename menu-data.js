@@ -268,7 +268,7 @@ window.MENU_ITEMS = [
       { id: "S", labelAr: "سنجل", labelEn: "Single", price: 135 },
       { id: "D", labelAr: "دبل", labelEn: "Double", price: 185 }
     ],
-    image: "assets/cutouts/stuffed-burger.png",
+    image: "assets/cutouts/burger-cheese.png",
     badges: []
   },
   {
@@ -282,7 +282,7 @@ window.MENU_ITEMS = [
       { id: "S", labelAr: "سنجل", labelEn: "Single", price: 135 },
       { id: "D", labelAr: "دبل", labelEn: "Double", price: 185 }
     ],
-    image: "assets/cutouts/hero-burger.png",
+    image: "assets/cutouts/burger-caramelized.png",
     badges: []
   },
 
@@ -326,7 +326,7 @@ window.MENU_ITEMS = [
       { id: "S", labelAr: "سنجل", labelEn: "Single", price: 120 },
       { id: "D", labelAr: "دبل", labelEn: "Double", price: 160 }
     ],
-    image: "assets/cutouts/fried-chicken.png",
+    image: "assets/cutouts/chicken-lava.png",
     badges: ["spicy"]
   },
   {
@@ -340,7 +340,7 @@ window.MENU_ITEMS = [
       { id: "S", labelAr: "سنجل", labelEn: "Single", price: 125 },
       { id: "D", labelAr: "دبل", labelEn: "Double", price: 165 }
     ],
-    image: "assets/cutouts/fried-chicken.png",
+    image: "assets/cutouts/chicken-lava.png",
     badges: ["spicy"]
   },
   {
@@ -382,7 +382,7 @@ window.MENU_ITEMS = [
       { id: "S", labelAr: "سنجل", labelEn: "Single", price: 125 },
       { id: "D", labelAr: "دبل", labelEn: "Double", price: 165 }
     ],
-    image: "assets/cutouts/fried-chicken.png",
+    image: "assets/cutouts/chicken-doritos.png",
     badges: ["bestseller"]
   },
   {
@@ -396,7 +396,7 @@ window.MENU_ITEMS = [
       { id: "S", labelAr: "سنجل", labelEn: "Single", price: 130 },
       { id: "D", labelAr: "دبل", labelEn: "Double", price: 175 }
     ],
-    image: "assets/cutouts/fried-chicken.png",
+    image: "assets/cutouts/chicken-cheese.png",
     badges: []
   },
   {
@@ -410,7 +410,7 @@ window.MENU_ITEMS = [
       { id: "S", labelAr: "سنجل", labelEn: "Single", price: 130 },
       { id: "D", labelAr: "دبل", labelEn: "Double", price: 175 }
     ],
-    image: "assets/cutouts/fried-chicken.png",
+    image: "assets/cutouts/burger-caramelized.png",
     badges: []
   },
 
@@ -423,7 +423,7 @@ window.MENU_ITEMS = [
     descAr: "كفتة + سجق + شيش + تندوري + صدور دجاج مشوية + أرز + عيش + صوص + مخلل + بطاطس",
     descEn: "Kofta + sausage + shish + tandoori + grilled chicken breast + rice + bread + sauce + pickles + fries",
     price: 160,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/grilled-mix-3d.png",
     badges: ["bestseller"]
   },
   {
@@ -434,7 +434,7 @@ window.MENU_ITEMS = [
     descAr: "تندوري مشوي + أرز + عيش + صوص + مخلل + بطاطس",
     descEn: "Charcoal tandoori chicken + rice + bread + sauce + pickles + fries",
     price: 150,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/grilled-mix-3d.png",
     badges: []
   },
   {
@@ -445,7 +445,7 @@ window.MENU_ITEMS = [
     descAr: "شيش مشوي + أرز + عيش + صوص + مخلل + بطاطس",
     descEn: "Charcoal shish tawook + rice + bread + sauce + pickles + fries",
     price: 150,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/grilled-mix-3d.png",
     badges: []
   },
   {
@@ -456,7 +456,7 @@ window.MENU_ITEMS = [
     descAr: "صدور دجاج مشوية + أرز + عيش + صوص + مخلل + بطاطس",
     descEn: "Grilled chicken breast + rice + bread + sauce + pickles + fries",
     price: 150,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/grilled-mix-3d.png",
     badges: []
   },
   {
@@ -467,7 +467,7 @@ window.MENU_ITEMS = [
     descAr: "كفتة مشوية + أرز + عيش + صوص + مخلل + بطاطس",
     descEn: "Charcoal-grilled kofta + rice + bread + sauce + pickles + fries",
     price: 150,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/grilled-mix-3d.png",
     badges: []
   },
   {
@@ -491,7 +491,7 @@ window.MENU_ITEMS = [
     descAr: "كفتة + سجق + شيش + تندوري + صدور دجاج مشوية + أرز + عيش توست + سلطة دايت + عصير دايت",
     descEn: "Kofta + sausage + shish + tandoori + grilled chicken breast + rice + toast + diet salad + diet juice",
     price: 165,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/diet-meal-3d.png",
     badges: ["diet"]
   },
   {
@@ -502,7 +502,7 @@ window.MENU_ITEMS = [
     descAr: "تندوري مشوي + أرز + عيش توست + سلطة دايت + عصير دايت",
     descEn: "Grilled tandoori + rice + toast + diet salad + diet juice",
     price: 155,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/diet-meal-3d.png",
     badges: ["diet"]
   },
   {
@@ -513,7 +513,7 @@ window.MENU_ITEMS = [
     descAr: "شيش مشوي + أرز + عيش توست + سلطة دايت + عصير دايت",
     descEn: "Grilled shish tawook + rice + toast + diet salad + diet juice",
     price: 155,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/diet-meal-3d.png",
     badges: ["diet"]
   },
   {
@@ -524,7 +524,7 @@ window.MENU_ITEMS = [
     descAr: "صدور دجاج مشوية + أرز + عيش توست + سلطة دايت + عصير دايت",
     descEn: "Grilled chicken breast + rice + toast + diet salad + diet juice",
     price: 155,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/diet-meal-3d.png",
     badges: ["diet"]
   },
   {
@@ -535,7 +535,7 @@ window.MENU_ITEMS = [
     descAr: "كفتة مشوية + أرز + عيش توست + سلطة دايت + عصير دايت",
     descEn: "Charcoal-grilled kofta + rice + toast + diet salad + diet juice",
     price: 155,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/diet-meal-3d.png",
     badges: ["diet"]
   },
 
@@ -548,7 +548,7 @@ window.MENU_ITEMS = [
     descAr: "تشيكن + عيش + بطاطس + صوص + كاتشب + لعبة أطفال",
     descEn: "Crispy chicken + bun + fries + sauce + ketchup + kids toy",
     price: 130,
-    image: "assets/cutouts/fried-chicken.png",
+    image: "assets/cutouts/kids-meal-3d.png",
     badges: ["kids"]
   },
   {
@@ -559,7 +559,7 @@ window.MENU_ITEMS = [
     descAr: "بيف + عيش + بطاطس + صوص + كاتشب + لعبة أطفال",
     descEn: "Beef burger + bun + fries + sauce + ketchup + kids toy",
     price: 135,
-    image: "assets/cutouts/stuffed-burger.png",
+    image: "assets/cutouts/kids-meal-3d.png",
     badges: ["kids"]
   },
   {
@@ -570,7 +570,7 @@ window.MENU_ITEMS = [
     descAr: "ناجتس + عيش + بطاطس + صوص + كاتشب + لعبة أطفال",
     descEn: "Crispy nuggets + bun + fries + sauce + ketchup + kids toy",
     price: 135,
-    image: "assets/cutouts/fried-chicken.png",
+    image: "assets/cutouts/kids-meal-3d.png",
     badges: ["kids"]
   },
 
@@ -583,7 +583,7 @@ window.MENU_ITEMS = [
     descAr: "كريب مقرمش محشي شاورما فراخ متبلة + موتزاريلا + صوصات دكتور درش المميزة",
     descEn: "Crispy toasted crêpe stuffed with spiced chicken shawarma, melted mozzarella & signature sauces",
     price: 105,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
   {
@@ -594,7 +594,7 @@ window.MENU_ITEMS = [
     descAr: "كريب مقرمش بقطع الشيش طاووق المشوي على الفحم + جبنة سايحة وصوص",
     descEn: "Charcoal-grilled shish tawook crêpe with melted cheese & signature sauce",
     price: 105,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
   {
@@ -605,7 +605,7 @@ window.MENU_ITEMS = [
     descAr: "كريب فراخ مقرمشة مع صوص اللافا الحار وهالبينو وجبنة سايحة",
     descEn: "Crispy chicken crêpe with fiery lava sauce, jalapeños & melted cheese",
     price: 105,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: ["spicy"]
   },
   {
@@ -616,7 +616,7 @@ window.MENU_ITEMS = [
     descAr: "كريب دجاج تندوري مشوي بالتتبيلة الخاصة مع جبن وصوص",
     descEn: "Spiced charcoal tandoori chicken crêpe with melted cheese & sauce",
     price: 105,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
   {
@@ -627,7 +627,7 @@ window.MENU_ITEMS = [
     descAr: "صدور دجاج مشوية على الفحم داخل كريب مقرمش مع موتزاريلا وصوص",
     descEn: "Charcoal-grilled chicken breast wrapped in crispy crêpe with mozzarella",
     price: 105,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
   {
@@ -638,7 +638,7 @@ window.MENU_ITEMS = [
     descAr: "فراخ سوبريم مقرمشة مع شيدر وموتزاريلا وتركي مدخن وصوص رانش",
     descEn: "Crispy supreme chicken with smoked turkey, cheddar, mozzarella & ranch",
     price: 110,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
   {
@@ -649,7 +649,7 @@ window.MENU_ITEMS = [
     descAr: "استربس كرانشي مقرمش زيادة مع جبنة سايحة وبطاطس وصوصات",
     descEn: "Extra-crispy chicken strips with melted cheese, fries & sauces",
     price: 110,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: ["bestseller"]
   },
   {
@@ -660,7 +660,7 @@ window.MENU_ITEMS = [
     descAr: "توليفة مقرمشة غرقانة صوص شيدر ورانش مع فراخ كرانشي طازجة",
     descEn: "Crispy chicken drenched in juicy cheddar & ranch sauces inside golden crêpe",
     price: 110,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
   {
@@ -671,7 +671,7 @@ window.MENU_ITEMS = [
     descAr: "تشكيلة غنية من الشاورما والشيش والكرانشي مع الجبنة السايحة وصوصات دكتور درش",
     descEn: "Loaded chicken medley (shawarma, shish & crispy) with melted cheese & sauces",
     price: 130,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: ["bestseller"]
   },
 
@@ -684,7 +684,7 @@ window.MENU_ITEMS = [
     descAr: "برجر استافد مشوي على الفحم داخل كريب مقرمش مع شيدر وموتزاريلا وصوصات",
     descEn: "Charcoal-grilled stuffed burger inside a crispy crêpe with melted cheeses",
     price: 110,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/beef-crepe-3d.png",
     badges: ["bestseller"]
   },
   {
@@ -695,7 +695,7 @@ window.MENU_ITEMS = [
     descAr: "كفتة مشوية على الفحم مع طحينة وجبن ومخلل داخل كريب مقرمش",
     descEn: "Charcoal-grilled kofta with melted cheese & sauces in crispy crêpe",
     price: 100,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/beef-crepe-3d.png",
     badges: []
   },
   {
@@ -706,7 +706,7 @@ window.MENU_ITEMS = [
     descAr: "سجق شرقي مشوي على الفحم مع فلفل وجبنة سايحة وصوص خاص",
     descEn: "Charcoal-grilled Oriental sausage with peppers, melted cheese & sauce",
     price: 90,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/beef-crepe-3d.png",
     badges: []
   },
   {
@@ -717,7 +717,7 @@ window.MENU_ITEMS = [
     descAr: "سوسيس مشوي على الفحم مع شيدر وكاتشب ومستردة في كريب مقرمش",
     descEn: "Charcoal-grilled hot dog with melted cheddar & sauces in crispy crêpe",
     price: 80,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/beef-crepe-3d.png",
     badges: []
   },
   {
@@ -728,7 +728,7 @@ window.MENU_ITEMS = [
     descAr: "مكس فاخر من الاستافد والكفتة والسجق المشوي على الفحم مع الجبن والصوصات",
     descEn: "Loaded charcoal meat mix (stuffed beef, kofta & sausage) with melted cheese",
     price: 130,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/beef-crepe-3d.png",
     badges: ["bestseller"]
   },
 
@@ -741,7 +741,7 @@ window.MENU_ITEMS = [
     descAr: "فرايد تشيكن مقرمش مع بطاطس مقلية وجبنة سايحة وصوصات",
     descEn: "Crispy fried chicken + golden fries + melted cheese & sauces",
     price: 85,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
   {
@@ -752,7 +752,7 @@ window.MENU_ITEMS = [
     descAr: "شيش طاووق مشوي على الفحم مع بطاطس مقرمشة وجبنة سايحة",
     descEn: "Grilled shish tawook + golden fries + melted cheese & sauce",
     price: 80,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
   {
@@ -763,7 +763,7 @@ window.MENU_ITEMS = [
     descAr: "دجاج تندوري مشوي مع بطاطس مقرمشة وجبنة وصوص",
     descEn: "Grilled tandoori chicken + crispy fries + cheese & sauce",
     price: 80,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
   {
@@ -774,7 +774,7 @@ window.MENU_ITEMS = [
     descAr: "كفتة فحم مع بطاطس مقرمشة وجبنة سايحة وصوص",
     descEn: "Charcoal kofta + crispy fries + cheese & sauce",
     price: 70,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/beef-crepe-3d.png",
     badges: []
   },
   {
@@ -785,7 +785,7 @@ window.MENU_ITEMS = [
     descAr: "شاورما فراخ مع بطاطس مقرمشة وتومية وجبنة سايحة",
     descEn: "Chicken shawarma + crispy fries + garlic sauce & melted cheese",
     price: 80,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
   {
@@ -796,7 +796,7 @@ window.MENU_ITEMS = [
     descAr: "صدور دجاج مشوية على الفحم مع بطاطس مقرمشة وجبن وصوص",
     descEn: "Grilled chicken breast + crispy fries + cheese & sauce",
     price: 80,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/chicken-crepe-3d.png",
     badges: []
   },
 
@@ -809,7 +809,7 @@ window.MENU_ITEMS = [
     descAr: "عيش سوري محمص محشي شاورما فراخ وتومية وخيار مخلل وبطاطس",
     descEn: "Toasted saj wrap with chicken shawarma, garlic dip, pickles & fries",
     price: 75,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/saj-wrap-3d.png",
     badges: []
   },
   {
@@ -820,7 +820,7 @@ window.MENU_ITEMS = [
     descAr: "فاهيتا فراخ بالفلفل الألوان والبصل والجبنة السايحة في عيش محمص",
     descEn: "Sizzling chicken fajita with bell peppers & melted cheese in toasted wrap",
     price: 75,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/saj-wrap-3d.png",
     badges: []
   },
   {
@@ -831,7 +831,7 @@ window.MENU_ITEMS = [
     descAr: "شيش طاووق مشوي على الفحم مع تومية ومخلل في عيش محمص",
     descEn: "Charcoal-grilled shish tawook wrap with garlic dip & pickles",
     price: 75,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/saj-wrap-3d.png",
     badges: []
   },
   {
@@ -842,7 +842,7 @@ window.MENU_ITEMS = [
     descAr: "تندوري مشوي على الفحم في عيش محمص مع صوص خاص",
     descEn: "Charcoal tandoori chicken toasted wrap with signature sauce",
     price: 75,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/saj-wrap-3d.png",
     badges: []
   },
   {
@@ -853,7 +853,7 @@ window.MENU_ITEMS = [
     descAr: "قطع فرايد تشيكن مقرمشة مع شيدر ورانش وخس في عيش محمص",
     descEn: "Crispy fried chicken, cheddar, ranch & lettuce in toasted wrap",
     price: 75,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/saj-wrap-3d.png",
     badges: ["bestseller"]
   },
   {
@@ -864,7 +864,7 @@ window.MENU_ITEMS = [
     descAr: "صدور دجاج مشوية على الفحم مع خضار وصوص لايت في عيش محمص",
     descEn: "Grilled chicken breast wrap with fresh veggies & sauce",
     price: 75,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/saj-wrap-3d.png",
     badges: []
   },
   {
@@ -875,7 +875,7 @@ window.MENU_ITEMS = [
     descAr: "سجق شرقي مشوي على الفحم مع صوص ومخلل في عيش محمص",
     descEn: "Charcoal-grilled Oriental sausage wrap with sauce & pickles",
     price: 60,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/saj-wrap-3d.png",
     badges: []
   },
   {
@@ -886,7 +886,7 @@ window.MENU_ITEMS = [
     descAr: "كفتة مشوية على الفحم مع طحينة ومخلل في عيش محمص",
     descEn: "Charcoal-grilled kofta wrap with tahini & pickles",
     price: 70,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/saj-wrap-3d.png",
     badges: []
   },
   {
@@ -897,7 +897,7 @@ window.MENU_ITEMS = [
     descAr: "سوسيس مشوي على الفحم مع صوصات وجبن في عيش محمص",
     descEn: "Charcoal-grilled hot dog toasted wrap with cheese & sauces",
     price: 65,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/saj-wrap-3d.png",
     badges: []
   },
   {
@@ -908,7 +908,7 @@ window.MENU_ITEMS = [
     descAr: "بطاطس مقرمشة غرقانة صوص شيدر سايح وموتزاريلا في عيش محمص",
     descEn: "Crispy fries loaded with melted cheddar & mozzarella in toasted wrap",
     price: 55,
-    image: "assets/cutouts/crepe-wrap.png",
+    image: "assets/cutouts/saj-wrap-3d.png",
     badges: []
   },
 
@@ -921,7 +921,7 @@ window.MENU_ITEMS = [
     descAr: "أرز ريزو متبل ساخن مغطى بقطع الفرايد تشيكن المقرمشة وصوص باربيكيو وريزو",
     descEn: "Spiced golden rizo rice topped with crispy fried chicken bites & smoky BBQ drizzle",
     price: 100,
-    image: "assets/cutouts/rizo-fries.png",
+    image: "assets/cutouts/chicken-rizo-3d.png",
     badges: ["bestseller"]
   },
   {
@@ -932,7 +932,7 @@ window.MENU_ITEMS = [
     descAr: "أرز ريزو متبل مغطى بقطع اللحم المشوي على الفحم وصوص الريزو المميز",
     descEn: "Spiced rizo rice topped with savory charcoal beef pieces & signature rizo glaze",
     price: 100,
-    image: "assets/cutouts/rizo-fries.png",
+    image: "assets/cutouts/chicken-rizo-3d.png",
     badges: []
   },
   {
@@ -943,7 +943,7 @@ window.MENU_ITEMS = [
     descAr: "أرز ريزو مع فرايد تشيكن مقرمش وفلفل هالبينو حار وصوص شيدر وباربيكيو",
     descEn: "Crispy chicken rizo with spicy jalapeños, cheddar & BBQ sauce",
     price: 110,
-    image: "assets/cutouts/rizo-fries.png",
+    image: "assets/cutouts/chicken-rizo-3d.png",
     badges: ["spicy"]
   },
 
@@ -1035,7 +1035,7 @@ window.MENU_ITEMS = [
     descAr: "قطعة فرايد تشيكن مقرمشة طازجة إضافة لساندوتشك أو وجبتك",
     descEn: "Fresh crispy golden fried chicken piece add-on",
     price: 40,
-    image: "assets/cutouts/fried-chicken.png",
+    image: "assets/cutouts/chicken-doritos.png",
     badges: []
   },
   {
@@ -1046,7 +1046,7 @@ window.MENU_ITEMS = [
     descAr: "قطعة برجر استافد محشية جبنة ومشوية على الفحم",
     descEn: "Charcoal-grilled cheese-stuffed beef patty",
     price: 45,
-    image: "assets/cutouts/stuffed-burger.png",
+    image: "assets/cutouts/burger-cheese.png",
     badges: ["bestseller"]
   },
   {
@@ -1068,7 +1068,7 @@ window.MENU_ITEMS = [
     descAr: "حلقات بصل ذهبية مقرمشة وساخنة",
     descEn: "Golden crispy breaded onion rings",
     price: 10,
-    image: "assets/cutouts/burger-texas.png",
+    image: "assets/cutouts/extras-sides-3d.png",
     badges: []
   },
   {
@@ -1079,7 +1079,7 @@ window.MENU_ITEMS = [
     descAr: "صابع موتزاريلا مقرمش من برة وجبنة سايحة من جوة",
     descEn: "Crispy golden fried mozzarella cheese stick",
     price: 10,
-    image: "assets/cutouts/dr-dersh-mix.png",
+    image: "assets/cutouts/extras-sides-3d.png",
     badges: []
   },
   {
@@ -1123,7 +1123,7 @@ window.MENU_ITEMS = [
     descAr: "سلطة كولسلو كريمي طازجة وباردة",
     descEn: "Fresh chilled creamy coleslaw salad",
     price: 25,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/diet-meal-3d.png",
     badges: []
   },
   {
@@ -1145,7 +1145,7 @@ window.MENU_ITEMS = [
     descAr: "عيش طازج إضافي مع الوجبات أو المشويات",
     descEn: "Fresh extra bread / bun",
     price: 10,
-    image: "assets/cutouts/grilled-meals.png",
+    image: "assets/cutouts/grilled-mix-3d.png",
     badges: []
   }
 ];

@@ -625,17 +625,22 @@
     if (!els.foodMarqueeTrack) return;
     const showcaseIds = [
       "dr-dersh-mix",
-      "burger-ranch",
+      "burger-cheese",
+      "burger-caramelized",
       "burger-lava",
       "burger-cheetos",
-      "burger-mushroom",
-      "burger-bbq",
-      "burger-texas",
-      "burger-sweet-chili",
+      "burger-ranch",
       "chicken-doritos",
+      "chicken-lava",
       "meal-mix-charcoal",
+      "diet-mix-charcoal",
+      "kids-chicken",
       "crepe-mix-chicken",
-      "fries-beef-cheetos"
+      "crepe-mix-meat",
+      "wrap-chicken-shawarma",
+      "rizo-chicken",
+      "fries-beef-cheetos",
+      "addon-mozzarella-stick"
     ];
     const dishes = showcaseIds
       .map((id) => ITEMS.find((it) => it.id === id))
@@ -1894,7 +1899,30 @@
       }
     });
 
-    // Menu cards delegation
+    // Menu cards delegation + real interactive 3D mouse tilt
+    els.menuContainer.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const card = e.target.closest(".item-card");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rx = ((0.5 - py) * 11).toFixed(2);
+      const ry = ((px - 0.5) * 12).toFixed(2);
+      card.style.setProperty("--rx", `${rx}deg`);
+      card.style.setProperty("--ry", `${ry}deg`);
+      card.style.setProperty("--glare-x", `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty("--glare-y", `${(py * 100).toFixed(1)}%`);
+    });
+
+    els.menuContainer.addEventListener("pointerout", (e) => {
+      const card = e.target.closest(".item-card");
+      if (!card) return;
+      if (e.relatedTarget && card.contains(e.relatedTarget)) return;
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+
     els.menuContainer.addEventListener("click", (e) => {
       const closedBtn = e.target.closest("[data-quick-closed]");
       if (closedBtn) {
